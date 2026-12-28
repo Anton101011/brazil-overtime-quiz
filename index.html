@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>巴西加班费练习</title>
-<meta name="claude:search" content="A practice quiz for calculating Brazilian overtime pay: hourly rate, overtime at 50% and 100%, interjornada rest violations, DSR reflex, night overtime and hour-bank settlement. Questions are generated with random figures, checked against fixed formulas, and explained step by step, with an optional AI scenario and explanation. Trilingual Chinese, English and Portuguese, dark plum layout with a rules sheet, mistake notebook and settings.">
+<meta name="claude:search" content="A practice quiz for calculating Brazilian overtime pay: hourly rate, overtime at 50% and 100%, interjornada rest violations, short meal breaks (intrajornada), DSR reflex, night overtime and hour-bank settlement. Questions are generated with random figures, checked against fixed formulas, and explained step by step, with an optional AI scenario and explanation. Trilingual Chinese, English and Portuguese, dark plum layout with a rules sheet, mistake notebook and settings.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -105,21 +105,23 @@ cfgHe:'一般加班补贴 %',cfgHe2:'周日/节假日加班补贴 %',cfgNot:'夜
 cfgNote:'默认值为法定最低标准。若公司适用的 CCT 比例更高，在这里改；已答题目不受影响。',reset:'重置统计和错题',resetSure:'再点一次确认重置',
 ask:'问 AI 一个规则问题',askBtn:'提问',askPh:'例如：周六算工作日吗？',
 disc:'仅供学习练习。实际以公司 CCT、Protheus 工资项设置和法务口径为准。',
-names:{hora:'时薪',he50:'一般加班',he100:'周日/节假日加班',bank:'工时银行结算',inter:'Interjornada 少休',dsr:'DSR 反射',night:'夜间加班',combo:'综合题'},
-f:{sal:'月薪',div:'除数',peri:'危险补贴 30%',yes:'有',no:'无',h:'加班小时',h1:'一般加班小时',h2:'周日/节假日加班小时',bh:'工时银行正余额',end:'第 1 天下班',start:'第 2 天上班',month:'月份',amt:'当月加班类合计',du:'工作日（含周六）',df:'周日 + 节假日',from:'夜间加班开始',to:'夜间加班结束'},
+names:{hora:'时薪',he50:'一般加班',he100:'周日/节假日加班',bank:'工时银行结算',inter:'Interjornada 少休',intra:'吃饭时间不足',dsr:'DSR 反射',night:'夜间加班',combo:'综合题'},
+f:{work:'当天工作时长',pause:'实际吃饭休息',sal:'月薪',div:'除数',peri:'危险补贴 30%',yes:'有',no:'无',h:'加班小时',h1:'一般加班小时',h2:'周日/节假日加班小时',bh:'工时银行正余额',end:'第 1 天下班',start:'第 2 天上班',month:'月份',amt:'当月加班类合计',du:'工作日（含周六）',df:'周日 + 节假日',from:'夜间加班开始',to:'夜间加班结束'},
 p:{hora:c=>'计算该员工的时薪（valor hora）。',
 he50:c=>`计算当月一般加班费（加班补贴 ${c.he}%）。`,
 he100:c=>`员工在周日或节假日上班且没有补休，计算这部分加班费（加班补贴 ${c.he2}%）。`,
 bank:c=>`工时银行到期，未补休的正余额按加班结算（加班补贴 ${c.he}%）。计算结算金额。`,
 inter:c=>`员工两个班之间没有休够 11 小时。计算少休部分应付的金额（按 ${c.he}% 加班）。`,
+intra:c=>`员工当天工作超过 6 小时，吃饭休息不足 1 小时。计算少休部分应付的金额（按 ${c.he}% 加班，补偿性，不计入 DSR）。`,
 dsr:c=>'已知当月加班类工资合计，计算 DSR 反射（DSR s/ HE）。',
 night:c=>`员工在夜间（22:00–05:00 内）加班。计算这段夜间加班费：夜班补贴 ${c.not}% 与加班补贴 ${c.he}% 叠加，夜间 1 小时按 52 分 30 秒计。`,
-combo:c=>`计算当月加班相关合计：一般加班（${c.he}%）+ 周日/节假日加班（${c.he2}%）+ interjornada 少休 + DSR 反射。Interjornada ${c.interSal?'计入':'不计入'} DSR。`},
-s:{base:'计算基数（月薪 + 30% 危险补贴）',hora:'时薪 = 基数 ÷ 除数',he50:'一般加班费',he100:'周日/节假日加班费',bank:'工时银行结算',rest:'实际休息时间',short:'少休时间 = 11h − 实际休息',inter:'Interjornada 补偿',days:'当月工作日 / 周日+节假日',dsrBase:'DSR 基数（加班类合计）',dsr:'DSR = 基数 ÷ 工作日 × 周日节假日',nh:'夜间小时 = 分钟 ÷ 52,5',night:'夜间加班费',total:'合计'},
+combo:c=>`计算当月加班相关合计：一般加班（${c.he}%）+ 周日/节假日加班（${c.he2}%）+ interjornada 少休 + 吃饭时间不足 + DSR 反射。Interjornada ${c.interSal?'计入':'不计入'} DSR；吃饭时间不足不计入 DSR。`},
+s:{intraShort:'少休时间 = 60 分钟 − 实际休息',intra:'吃饭时间不足补偿',base:'计算基数（月薪 + 30% 危险补贴）',hora:'时薪 = 基数 ÷ 除数',he50:'一般加班费',he100:'周日/节假日加班费',bank:'工时银行结算',rest:'实际休息时间',short:'少休时间 = 11h − 实际休息',inter:'Interjornada 补偿',days:'当月工作日 / 周日+节假日',dsrBase:'DSR 基数（加班类合计）',dsr:'DSR = 基数 ÷ 工作日 × 周日节假日',nh:'夜间小时 = 分钟 ÷ 52,5',night:'夜间加班费',total:'合计'},
 rules:[
 ['时薪 valor hora','月薪（含经常性补贴）÷ 除数','除数：周 44 小时 → 220；40 小时 → 200；36 小时 → 180。危险补贴（30%）、夜班补贴等经常性补贴要并入基数。','CLT art. 64；Súmula 264、132 TST','R$ 2.200 ÷ 220 = R$ 10,00'],
 ['一般加班 / 周日节假日加班','时薪 × 小时 × 1,5（或 × 2,0）','一般加班至少 +50%，每天最多 2 小时。周日或节假日上班又没有补休，付双倍。CCT 可以定更高比例。','CF art. 7º XVI；CLT art. 59；Súmula 146 TST；Lei 605/49 art. 9º','10 × 8h × 1,5 = R$ 120'],
 ['Interjornada 隔日休息不足','(11h − 实际休息) × 时薪 × 1,5','两个班之间至少连续休 11 小时；与周休 24 小时叠加时至少 35 小时。少休的小时按加班付。2017 年改革后，这笔钱算工资性还是补偿性有争议，决定是否计入 DSR。','CLT art. 66；OJ 355 SDI-1；Súmula 110 TST','22:00 下班 → 06:00 上班，休 8h，少 3h：3 × 10 × 1,5 = R$ 45'],
+['Intrajornada 吃饭时间不足','(60 分钟 − 实际休息) ÷ 60 × 时薪 × 1,5','每天工作超过 6 小时，至少休 1 小时（4–6 小时至少 15 分钟）。休不够只付少休的部分。2017 年改革后明确为补偿性：不计入 DSR、13 薪、FGTS，也不交 INSS。','CLT art. 71 caput、§4º（Lei 13.467/2017）','只休 30 分钟：0,5h × 10 × 1,5 = R$ 7,50'],
 ['DSR 反射（休息日补偿）','加班类合计 ÷ 工作日 × 周日和节假日','经常性加班要反映到带薪周休日。工作日按惯例包含周六。2023-03-20 以后，增加的 DSR 还要继续计入假期、13 薪、预告期、FGTS。','Lei 605/49 art. 7º；Súmula 172 TST；TST IRR Tema 9（2023）','R$ 1.000 ÷ 25 × 5 = R$ 200'],
 ['夜间加班','时薪 × (分钟 ÷ 52,5) × 1,2 × 1,5','22:00–05:00 为夜间，补贴至少 20%；夜间 1 小时 = 52 分 30 秒。夜班补贴并入加班费基数，两者叠加。','CLT art. 73；OJ 97 SDI-1','22:00–24:00 = 120 分钟 = 2,2857 夜间小时'],
 ['工时银行结算','未补休正余额 × 时薪 × 1,5','集体协议约定最长 1 年；书面个人协议最长 6 个月；当月补完可默示约定。到期没补完或员工离职，余额按加班付。','CLT art. 59 §§2º、3º、5º、6º','20h × 10 × 1,5 = R$ 300'],
@@ -136,21 +138,23 @@ cfgHe:'Regular overtime premium %',cfgHe2:'Sunday/holiday premium %',cfgNot:'Nig
 cfgNote:'Defaults are the legal minimums. If your CCT sets higher rates, change them here; past answers are unaffected.',reset:'Reset stats and mistakes',resetSure:'Click again to confirm',
 ask:'Ask AI a rules question',askBtn:'Ask',askPh:'e.g. Do Saturdays count as working days?',
 disc:'For study only. In practice follow your CCT, Protheus pay-item setup and legal guidance.',
-names:{hora:'Hourly rate',he50:'Regular overtime',he100:'Sunday/holiday overtime',bank:'Hour-bank settlement',inter:'Interjornada shortfall',dsr:'DSR reflex',night:'Night overtime',combo:'Combined'},
-f:{sal:'Monthly salary',div:'Divisor',peri:'Hazard pay 30%',yes:'Yes',no:'No',h:'Overtime hours',h1:'Regular OT hours',h2:'Sunday/holiday OT hours',bh:'Hour-bank balance',end:'Day 1 clock-out',start:'Day 2 clock-in',month:'Month',amt:'Month overtime total',du:'Working days (incl. Sat)',df:'Sundays + holidays',from:'Night OT start',to:'Night OT end'},
+names:{hora:'Hourly rate',he50:'Regular overtime',he100:'Sunday/holiday overtime',bank:'Hour-bank settlement',inter:'Interjornada shortfall',intra:'Short meal break',dsr:'DSR reflex',night:'Night overtime',combo:'Combined'},
+f:{work:'Hours worked that day',pause:'Actual meal break',sal:'Monthly salary',div:'Divisor',peri:'Hazard pay 30%',yes:'Yes',no:'No',h:'Overtime hours',h1:'Regular OT hours',h2:'Sunday/holiday OT hours',bh:'Hour-bank balance',end:'Day 1 clock-out',start:'Day 2 clock-in',month:'Month',amt:'Month overtime total',du:'Working days (incl. Sat)',df:'Sundays + holidays',from:'Night OT start',to:'Night OT end'},
 p:{hora:c=>'Work out this employee\'s hourly rate (valor hora).',
 he50:c=>`Work out this month's regular overtime pay (premium ${c.he}%).`,
 he100:c=>`The employee worked on a Sunday or holiday with no day off in lieu. Work out that pay (premium ${c.he2}%).`,
 bank:c=>`The hour bank expired; the unused positive balance is paid as overtime (premium ${c.he}%). Work out the payout.`,
 inter:c=>`The employee rested less than 11 hours between two shifts. Work out the pay owed for the missing rest (as ${c.he}% overtime).`,
+intra:c=>`The employee worked more than 6 hours but took less than a 1-hour meal break. Work out the pay owed for the missing break (as ${c.he}% overtime; indemnity, not in DSR).`,
 dsr:c=>'Given the month\'s overtime total, work out the DSR reflex (DSR s/ HE).',
 night:c=>`The employee worked overtime at night (within 22:00–05:00). Work out the pay: night premium ${c.not}% stacked with overtime ${c.he}%, and one night hour lasts 52 min 30 s.`,
-combo:c=>`Work out the month's overtime-related total: regular OT (${c.he}%) + Sunday/holiday OT (${c.he2}%) + interjornada shortfall + DSR reflex. Interjornada is ${c.interSal?'included in':'excluded from'} DSR.`},
-s:{base:'Base (salary + 30% hazard pay)',hora:'Hourly rate = base ÷ divisor',he50:'Regular overtime',he100:'Sunday/holiday overtime',bank:'Hour-bank payout',rest:'Actual rest',short:'Shortfall = 11h − rest',inter:'Interjornada pay',days:'Working days / Sundays+holidays',dsrBase:'DSR base (overtime total)',dsr:'DSR = base ÷ working days × Sundays+holidays',nh:'Night hours = minutes ÷ 52.5',night:'Night overtime',total:'Total'},
+combo:c=>`Work out the month's overtime-related total: regular OT (${c.he}%) + Sunday/holiday OT (${c.he2}%) + interjornada shortfall + short meal break + DSR reflex. Interjornada is ${c.interSal?'included in':'excluded from'} DSR; the meal-break pay is not in DSR.`},
+s:{intraShort:'Missing break = 60 min − actual break',intra:'Meal-break pay',base:'Base (salary + 30% hazard pay)',hora:'Hourly rate = base ÷ divisor',he50:'Regular overtime',he100:'Sunday/holiday overtime',bank:'Hour-bank payout',rest:'Actual rest',short:'Shortfall = 11h − rest',inter:'Interjornada pay',days:'Working days / Sundays+holidays',dsrBase:'DSR base (overtime total)',dsr:'DSR = base ÷ working days × Sundays+holidays',nh:'Night hours = minutes ÷ 52.5',night:'Night overtime',total:'Total'},
 rules:[
 ['Hourly rate','Salary (with regular premiums) ÷ divisor','Divisor: 44 h/week → 220; 40 h → 200; 36 h → 180. Regular premiums such as hazard pay (30%) or night premium go into the base.','CLT art. 64; Súmula 264, 132 TST','R$ 2,200 ÷ 220 = R$ 10.00'],
 ['Regular / Sunday-holiday overtime','Rate × hours × 1.5 (or × 2.0)','Overtime is at least +50%, capped at 2 hours a day. Sunday or holiday work with no day off in lieu is paid double. A CCT may set higher rates.','CF art. 7º XVI; CLT art. 59; Súmula 146 TST; Lei 605/49 art. 9º','10 × 8h × 1.5 = R$ 120'],
 ['Interjornada (rest between shifts)','(11h − actual rest) × rate × 1.5','At least 11 consecutive hours off between shifts; 35 hours when it adjoins the weekly rest. Missing hours are paid as overtime. Since the 2017 reform it is debated whether this is salary or indemnity, which decides whether it enters DSR.','CLT art. 66; OJ 355 SDI-1; Súmula 110 TST','Out 22:00 → in 06:00 is 8h rest, 3h short: 3 × 10 × 1.5 = R$ 45'],
+['Intrajornada (meal break)','(60 min − actual break) ÷ 60 × rate × 1.5','Over 6 hours of work requires at least a 1-hour break (15 min for 4–6 hours). Only the missing part is paid. Since the 2017 reform it is an indemnity: no DSR, 13th salary or FGTS reflex, and no INSS.','CLT art. 71 caput, §4º (Lei 13.467/2017)','30-min break: 0.5h × 10 × 1.5 = R$ 7.50'],
 ['DSR reflex (paid weekly rest)','Overtime total ÷ working days × Sundays and holidays','Habitual overtime must flow into the paid weekly rest. Working days usually include Saturdays. From 2023-03-20 the increased DSR also flows into vacation, 13th salary, notice and FGTS.','Lei 605/49 art. 7º; Súmula 172 TST; TST IRR Tema 9 (2023)','R$ 1,000 ÷ 25 × 5 = R$ 200'],
 ['Night overtime','Rate × (minutes ÷ 52.5) × 1.2 × 1.5','22:00–05:00 is night, premium at least 20%; one night hour is 52 min 30 s. The night premium is part of the overtime base, so both stack.','CLT art. 73; OJ 97 SDI-1','22:00–24:00 = 120 min = 2.2857 night hours'],
 ['Hour-bank settlement','Unused balance × rate × 1.5','Collective agreement: up to 1 year; written individual agreement: up to 6 months; tacit if offset within the month. Balance left at expiry or termination is paid as overtime.','CLT art. 59 §§2º, 3º, 5º, 6º','20h × 10 × 1.5 = R$ 300'],
@@ -167,21 +171,23 @@ cfgHe:'Adicional de HE %',cfgHe2:'Adicional domingo/feriado %',cfgNot:'Adicional
 cfgNote:'Os padrões são os mínimos legais. Se a CCT aplicável prevê percentuais maiores, altere aqui; respostas anteriores não mudam.',reset:'Zerar estatísticas e erros',resetSure:'Clique de novo para confirmar',
 ask:'Pergunte uma regra à IA',askBtn:'Perguntar',askPh:'ex. Sábado conta como dia útil?',
 disc:'Apenas para estudo. Na prática, siga a CCT, a configuração das verbas no Protheus e o jurídico.',
-names:{hora:'Valor hora',he50:'HE comum',he100:'HE domingo/feriado',bank:'Banco de horas',inter:'Interjornada',dsr:'Reflexo no DSR',night:'HE noturna',combo:'Combinada'},
-f:{sal:'Salário',div:'Divisor',peri:'Periculosidade 30%',yes:'Sim',no:'Não',h:'Horas extras',h1:'HE comuns',h2:'HE domingo/feriado',bh:'Saldo do banco',end:'Saída dia 1',start:'Entrada dia 2',month:'Mês',amt:'Total de HE no mês',du:'Dias úteis (c/ sábado)',df:'Domingos + feriados',from:'Início HE noturna',to:'Fim HE noturna'},
+names:{hora:'Valor hora',he50:'HE comum',he100:'HE domingo/feriado',bank:'Banco de horas',inter:'Interjornada',intra:'Intrajornada',dsr:'Reflexo no DSR',night:'HE noturna',combo:'Combinada'},
+f:{work:'Jornada do dia',pause:'Intervalo efetivo',sal:'Salário',div:'Divisor',peri:'Periculosidade 30%',yes:'Sim',no:'Não',h:'Horas extras',h1:'HE comuns',h2:'HE domingo/feriado',bh:'Saldo do banco',end:'Saída dia 1',start:'Entrada dia 2',month:'Mês',amt:'Total de HE no mês',du:'Dias úteis (c/ sábado)',df:'Domingos + feriados',from:'Início HE noturna',to:'Fim HE noturna'},
 p:{hora:c=>'Calcule o valor hora deste empregado.',
 he50:c=>`Calcule as horas extras do mês (adicional de ${c.he}%).`,
 he100:c=>`O empregado trabalhou em domingo ou feriado sem folga compensatória. Calcule esse valor (adicional de ${c.he2}%).`,
 bank:c=>`O banco de horas venceu; o saldo positivo não compensado é pago como HE (adicional de ${c.he}%). Calcule o pagamento.`,
 inter:c=>`O empregado descansou menos de 11 horas entre duas jornadas. Calcule o valor devido pelas horas suprimidas (como HE de ${c.he}%).`,
+intra:c=>`O empregado trabalhou mais de 6 horas e teve intervalo para refeição menor que 1 hora. Calcule o valor do período suprimido (como HE de ${c.he}%; natureza indenizatória, sem reflexo no DSR).`,
 dsr:c=>'Dado o total de HE do mês, calcule o reflexo no DSR (DSR s/ HE).',
 night:c=>`O empregado fez HE no período noturno (22:00–05:00). Calcule: adicional noturno de ${c.not}% somado ao de HE de ${c.he}%, com hora noturna de 52min30s.`,
-combo:c=>`Calcule o total do mês: HE comum (${c.he}%) + HE domingo/feriado (${c.he2}%) + interjornada + reflexo no DSR. A interjornada ${c.interSal?'reflete':'não reflete'} no DSR.`},
-s:{base:'Base (salário + 30% periculosidade)',hora:'Valor hora = base ÷ divisor',he50:'HE comum',he100:'HE domingo/feriado',bank:'Pagamento do banco',rest:'Descanso efetivo',short:'Horas suprimidas = 11h − descanso',inter:'Interjornada',days:'Dias úteis / domingos+feriados',dsrBase:'Base do DSR (total de HE)',dsr:'DSR = base ÷ dias úteis × domingos e feriados',nh:'Horas noturnas = minutos ÷ 52,5',night:'HE noturna',total:'Total'},
+combo:c=>`Calcule o total do mês: HE comum (${c.he}%) + HE domingo/feriado (${c.he2}%) + interjornada + intrajornada + reflexo no DSR. A interjornada ${c.interSal?'reflete':'não reflete'} no DSR; a intrajornada não reflete.`},
+s:{intraShort:'Intervalo suprimido = 60 min − intervalo efetivo',intra:'Intrajornada',base:'Base (salário + 30% periculosidade)',hora:'Valor hora = base ÷ divisor',he50:'HE comum',he100:'HE domingo/feriado',bank:'Pagamento do banco',rest:'Descanso efetivo',short:'Horas suprimidas = 11h − descanso',inter:'Interjornada',days:'Dias úteis / domingos+feriados',dsrBase:'Base do DSR (total de HE)',dsr:'DSR = base ÷ dias úteis × domingos e feriados',nh:'Horas noturnas = minutos ÷ 52,5',night:'HE noturna',total:'Total'},
 rules:[
 ['Valor hora','Salário (com adicionais habituais) ÷ divisor','Divisor: 44 h/semana → 220; 40 h → 200; 36 h → 180. Adicionais habituais (periculosidade 30%, noturno) integram a base.','CLT art. 64; Súmulas 264 e 132 do TST','R$ 2.200 ÷ 220 = R$ 10,00'],
 ['HE comum / domingo e feriado','Valor hora × horas × 1,5 (ou × 2,0)','Adicional mínimo de 50%, limite de 2 horas por dia. Domingo ou feriado trabalhado sem folga compensatória é pago em dobro. A CCT pode prever mais.','CF art. 7º XVI; CLT art. 59; Súmula 146 TST; Lei 605/49 art. 9º','10 × 8h × 1,5 = R$ 120'],
 ['Interjornada','(11h − descanso efetivo) × valor hora × 1,5','Mínimo de 11 horas consecutivas entre jornadas; 35 horas quando somado ao DSR. As horas suprimidas são pagas como HE. Após a Reforma de 2017 discute-se se a natureza é salarial ou indenizatória, o que define o reflexo no DSR.','CLT art. 66; OJ 355 SDI-1; Súmula 110 TST','Saída 22:00 → entrada 06:00: 8h de descanso, faltam 3h: 3 × 10 × 1,5 = R$ 45'],
+['Intrajornada','(60 min − intervalo efetivo) ÷ 60 × valor hora × 1,5','Jornada acima de 6 horas exige intervalo mínimo de 1 hora (15 min entre 4 e 6 horas). Paga-se apenas o período suprimido. Após a Reforma de 2017 a natureza é indenizatória: sem reflexo em DSR, 13º e FGTS, e sem INSS.','CLT art. 71 caput e §4º (Lei 13.467/2017)','Intervalo de 30 min: 0,5h × 10 × 1,5 = R$ 7,50'],
 ['Reflexo no DSR','Total de HE ÷ dias úteis × domingos e feriados','HE habituais refletem no descanso semanal remunerado. Dias úteis incluem o sábado. A partir de 20/03/2023, o DSR majorado reflete em férias, 13º, aviso prévio e FGTS.','Lei 605/49 art. 7º; Súmula 172 TST; IRR Tema 9 do TST (2023)','R$ 1.000 ÷ 25 × 5 = R$ 200'],
 ['HE noturna','Valor hora × (minutos ÷ 52,5) × 1,2 × 1,5','Noturno das 22:00 às 05:00, adicional mínimo de 20%; hora noturna de 52min30s. O adicional noturno integra a base da HE, e os dois se somam.','CLT art. 73; OJ 97 SDI-1','22:00–24:00 = 120 min = 2,2857 horas noturnas'],
 ['Banco de horas','Saldo não compensado × valor hora × 1,5','Acordo coletivo: até 1 ano; acordo individual escrito: até 6 meses; tácito se compensado no mês. Saldo no vencimento ou na rescisão é pago como HE.','CLT art. 59 §§2º, 3º, 5º e 6º','20h × 10 × 1,5 = R$ 300'],
@@ -189,8 +195,8 @@ rules:[
 };
 const t=()=>T[S.lang];
 const LOC={zh:'zh-CN',en:'en-US',pt:'pt-BR'},LNAME={zh:'简体中文',en:'English',pt:'português do Brasil'};
-const TYPES=['hora','he50','he100','bank','inter','dsr','night','combo'];
-const LV={hora:1,he50:1,he100:1,bank:1,inter:2,dsr:2,night:2,combo:3};
+const TYPES=['hora','he50','he100','bank','inter','intra','dsr','night','combo'];
+const LV={hora:1,he50:1,he100:1,bank:1,inter:2,intra:2,dsr:2,night:2,combo:3};
 const HOL=['1-1','4-3','4-21','5-1','9-7','10-12','11-2','11-15','11-20','12-25'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fn=(n,d=2)=>n.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:d});
@@ -211,9 +217,10 @@ function gen(type){
   if(type==='he100')p.h=ri(2,16)/2;
   if(type==='bank')p.h=ri(4,60)/2;
   if(type==='inter')Object.assign(p,restPair());
+  if(type==='intra'){p.work=pick([7,7.33,8,8,8.8,9,10]);p.pause=ri(0,11)*5}
   if(type==='dsr'){delete p.sal;delete p.div;p.month=ri(0,11);p.amt=ri(300,3000)+ri(0,99)/100}
   if(type==='night'){p.from=pick([1320,1350,1380]);p.dur=pick([60,90,120,150,180,210,240])}
-  if(type==='combo'){p.h1=ri(4,30)/2;p.h2=pick([0,4,6,8,8,10]);Object.assign(p,restPair());p.month=ri(0,11)}
+  if(type==='combo'){p.h1=ri(4,30)/2;p.h2=pick([0,4,6,8,8,10]);Object.assign(p,restPair());p.pause=pick([60,30,40,45,50]);p.month=ri(0,11)}
   return p;
 }
 function calc(p,c){
@@ -221,6 +228,7 @@ function calc(p,c){
   const hourly=()=>{let b=p.sal;if(p.peri){b=p.sal*1.3;st.push([L.base,`${fm(p.sal)} × 1,3`,fm(b)])}const h=b/p.div;st.push([L.hora,`${fm(b)} ÷ ${p.div}`,f4(h)]);return h};
   const ot=(h,hrs,pc,lab)=>{const v=h*hrs*(1+pc/100);st.push([lab,`${f4(h)} × ${fn(hrs)}h × ${mult(pc)}`,fm(v)]);return v};
   const inter=h=>{const r=1440-p.end+p.start,sh=660-r;st.push([L.rest,`${hm(p.end)} → ${hm(p.start)}`,fn(r/60)+'h']);st.push([L.short,`11 − ${fn(r/60)}`,fn(sh/60)+'h']);return ot(h,sh/60,c.he,L.inter)};
+  const intra=h=>{const sh=60-p.pause;st.push([L.intraShort,`60 − ${p.pause}`,sh+' min']);return ot(h,sh/60,c.he,L.intra)};
   const dsr=(base)=>{const[du,df]=days(p.month);st.push([L.days,mname(p.month),`${du} / ${df}`]);const v=base/du*df;st.push([L.dsr,`${fm(base)} ÷ ${du} × ${df}`,fm(v)]);return v};
   let a=0;
   switch(p.type){
@@ -229,9 +237,10 @@ function calc(p,c){
     case'he100':a=ot(hourly(),p.h,c.he2,L.he100);break;
     case'bank':a=ot(hourly(),p.h,c.he,L.bank);break;
     case'inter':a=inter(hourly());break;
+    case'intra':a=intra(hourly());break;
     case'dsr':a=dsr(p.amt);break;
     case'night':{const h=hourly(),nh=p.dur/52.5;st.push([L.nh,`${p.dur} ÷ 52,5`,fn(nh,4)+'h']);a=h*nh*(1+c.not/100)*(1+c.he/100);st.push([L.night,`${f4(h)} × ${fn(nh,4)} × ${mult(c.not)} × ${mult(c.he)}`,fm(a)]);break}
-    case'combo':{const h=hourly(),v1=ot(h,p.h1,c.he,L.he50),v2=p.h2?ot(h,p.h2,c.he2,L.he100):0,vi=inter(h);const b=v1+v2+(c.interSal?vi:0);st.push([L.dsrBase,[fm(v1),p.h2?fm(v2):'',c.interSal?fm(vi):''].filter(Boolean).join(' + '),fm(b)]);const d=dsr(b);a=v1+v2+vi+d;st.push([L.total,[fm(v1),p.h2?fm(v2):'',fm(vi),fm(d)].filter(Boolean).join(' + '),fm(a)]);break}
+    case'combo':{const h=hourly(),v1=ot(h,p.h1,c.he,L.he50),v2=p.h2?ot(h,p.h2,c.he2,L.he100):0,vi=inter(h),va=p.pause!=null&&p.pause<60?intra(h):0;const b=v1+v2+(c.interSal?vi:0);st.push([L.dsrBase,[fm(v1),p.h2?fm(v2):'',c.interSal?fm(vi):''].filter(Boolean).join(' + '),fm(b)]);const d=dsr(b);a=v1+v2+vi+va+d;st.push([L.total,[fm(v1),p.h2?fm(v2):'',fm(vi),va?fm(va):'',fm(d)].filter(Boolean).join(' + '),fm(a)]);break}
   }
   return{a:Math.round(a*(p.type==='hora'?10000:100))/(p.type==='hora'?10000:100),st};
 }
@@ -243,6 +252,8 @@ function facts(p){
   if(p.type==='bank')o.push([F.bh,fn(p.h)+'h']);
   if(p.type==='combo')o.push([F.h1,fn(p.h1)+'h'],[F.h2,fn(p.h2)+'h']);
   if(p.end!=null)o.push([F.end,hm(p.end)],[F.start,hm(p.start)]);
+  if(p.work!=null)o.push([F.work,hm(Math.round(p.work*60))]);
+  if(p.pause!=null)o.push([F.pause,p.pause+' min']);
   if(p.type==='dsr')o.push([F.amt,fm(p.amt)]);
   if(p.month!=null){const[du,df]=days(p.month);o.push([F.month,mname(p.month)],[F.du,du],[F.df,df])}
   if(p.type==='night')o.push([F.from,hm(p.from)],[F.to,hm(p.from+p.dur)]);
