@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巴西加班监控大屏 · 用户手册</title>
+<style>
+body{margin:0;font:16px/1.75 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;color:#1f1f1f;background:#fafafa}
+main{max-width:980px;margin:0 auto;padding:32px 24px 80px}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:22px;margin:44px 0 10px;padding-top:12px;border-top:1px solid #ddd}h3{font-size:17px;margin:22px 0 6px}
+.mut{color:#666;font-size:14px}figure{margin:14px 0 20px}img{width:100%;border-radius:8px;border:1px solid #ccc}figcaption{font-size:13px;color:#666;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}th,td{border:1px solid #ddd;padding:6px 9px;text-align:left;vertical-align:top}th{background:#f0f0f0}
+code{background:#eee;padding:1px 5px;border-radius:4px;font-size:14px}.tip{background:#eef5ff;border-left:4px solid #338ced;padding:10px 14px;border-radius:4px;margin:12px 0}
+.warn{background:#fff6e0;border-left:4px solid #d28e05;padding:10px 14px;border-radius:4px;margin:12px 0}nav a{margin-right:14px}
+ol li,ul li{margin:4px 0}
+</style></head><body><main>
+<h1>巴西加班监控大屏 · 用户手册</h1>
+<p class="mut">适用文件：Downloads\巴西加班监控大屏.html ｜ 版本 v5 ｜ 2026-12-30 ｜ 读者：巴西人事、算薪同事</p>
+<nav class="mut"><a href="#s1">1 打开</a><a href="#s2">2 接入数据</a><a href="#s3">3 看大屏</a><a href="#s4">4 异常规定</a><a href="#s5">5 健康度</a><a href="#s6">6 每月复盘</a><a href="#s7">7 工会地图与练习</a><a href="#s8">8 常见问题</a></nav>
+
+<h2 id="s1">1 打开和页面一览</h2>
+<p>双击 <code>巴西加班监控大屏.html</code>，用 Edge 或 Chrome 打开即可，不用安装。网点、区域、工会规则和 1–11 月区域加班费已经内置；员工、工资、业务量要在「数据接口」导入。</p>
+<table><tr><th>页面</th><th>做什么</th></tr>
+<tr><td>大屏总览</td><td>KPI、地图（按健康度/人均加班等着色）、异常提醒、网点详情、趋势图、网点排行、工资项明细</td></tr>
+<tr><td>异常复盘</td><td>本月复盘摘要、区域健康度、按规则统计、异常处理台（改状态、写备注）、导出 Excel / PDF</td></tr>
+<tr><td>工会地图</td><td>点州查看工会规则（加班比例、分档、夜班、工时银行、餐补）和 CCT 原文</td></tr>
+<tr><td>练习</td><td>11 种算薪题型，按真实网点和当地工会规则出题，旁边有地图和规则</td></tr>
+<tr><td>数据接口</td><td>导入 Excel/CSV/JSON、粘贴、接口地址自动拉取、自定义表头、修改异常阈值</td></tr></table>
+<p>右上角可以切换 中文 / EN / PT，「轮播区域」每 12 秒切换一个区域，适合挂在会议室大屏；「全屏」进入全屏。</p>
+<figure><img src="data:image/jpeg;base64,{dash}"><figcaption>图 1 大屏总览：按健康度着色（绿=健康，蓝=关注，黄=预警，红=高危，灰=没有数据）。截图里是演示数据。</figcaption></figure>
+
+<h2 id="s2">2 接入数据</h2>
+<p>打开「数据接口」页。有两种行，可以放在同一个文件里，也可以分开导入：</p>
+<ul><li><b>人员明细</b>：一个员工一个月一行，必须有 <code>工号</code>。算员工级异常、健康度和“加班费是否按工会规则发”都靠它。</li>
+<li><b>网点业务量</b>：一个网点一个月一行，<b>没有工号</b>，填 <code>票量</code>（也可以填在职人数、工资总额）。人效和每千票加班费靠它。</li></ul>
+<h3>2.1 字段</h3>
+<table><tr><th>表头（中文）</th><th>也认这些</th><th>说明</th></tr>
+<tr><td>工号</td><td>matricula, employee_id, chapa</td><td>有工号 = 人员明细行</td></tr>
+<tr><td>姓名</td><td>nome, name</td><td>可不填</td></tr>
+<tr><td>网点编号 *</td><td>codigo, outlet_code, code</td><td>必须和网点表编号一致，对不上的会在提示里列出</td></tr>
+<tr><td>月份 *</td><td>mes, competencia, month</td><td>2026-11、11/2026 或 Excel 日期都可以</td></tr>
+<tr><td>月薪</td><td>salario, salary</td><td>基本工资</td></tr>
+<tr><td>津贴</td><td>adicionais</td><td>并入加班计算基数的津贴（危险、有害津贴等）</td></tr>
+<tr><td>除数</td><td>divisor</td><td>不填按 220</td></tr>
+<tr><td>加班小时</td><td>horas_extras, he_horas</td><td>一般加班小时（50% 那一类）</td></tr>
+<tr><td>周日节假日小时</td><td>horas_100, he100</td><td>按 100% 计的小时</td></tr>
+<tr><td>加班费</td><td>valor_he, overtime_pay</td><td><b>不含 DSR</b> 的加班金额</td></tr>
+<tr><td>超2小时次数 / 未满11小时次数 / 吃饭不足次数 / 连续上班超6天次数</td><td>acima_2h / interjornada / intrajornada / dias_consecutivos</td><td>考勤系统导出的违规次数</td></tr>
+<tr><td>工时银行余额</td><td>saldo_banco</td><td>小时</td></tr>
+<tr><td>年龄</td><td>idade</td><td>用来查未成年人加班</td></tr>
+<tr><td>票量 / 在职人数 / 工资总额</td><td>volume / efetivo / folha</td><td>网点业务量行用</td></tr></table>
+<p>数字写 <code>1.234,56</code> 或 <code>1234.56</code> 都可以。页面上有「下载人员明细模板」「下载网点业务量模板」，照着填最省事。</p>
+<h3>2.2 四种接入方式</h3>
+<ol><li><b>拖文件</b>：把 Excel / CSV / JSON 拖到虚线框里，一次可以拖多个；Excel 的每个工作表都会读。</li>
+<li><b>粘贴</b>：在 Excel 里选中整块表格（含表头）复制，粘到文本框，点「载入粘贴内容」。</li>
+<li><b>接口地址</b>：填一个返回 JSON 数组或 CSV 的地址，选自动刷新 5/15/60 分钟，点「立即拉取」。以后系统有接口直接填进来就行。</li>
+<li><b>自定义表头</b>：系统导出的表头不在上表里时，每行写一条，例如 <code>hc=Funcionarios Ativos</code>、<code>vol=Objetos</code>。</li></ol>
+<p>同一员工同一月份再导入会覆盖旧值；不同月份会累加，所以可以每月只导当月。</p>
+<div class="tip"><b>主动发现：</b>勾选「新严重异常弹出通知」后，每次导入或自动拉取时如果出现新的严重异常，浏览器会弹通知，右上角也会出现红色「新增严重异常 n」按钮。勾选「新严重异常自动下载 Excel」则会自动下载当月异常清单。</div>
+<figure><img src="data:image/jpeg;base64,{api}"><figcaption>图 2 数据接口：左边接入，右边异常规定（阈值可以直接改）。</figcaption></figure>
+<div class="warn">数据只存在<b>这台电脑的这个浏览器</b>里（IndexedDB），不会上传。换电脑或换浏览器需要重新导入；处理记录可以用「导出处理记录」带走。</div>
+
+<h2 id="s3">3 看大屏</h2>
+<ol><li><b>筛选条</b>：视角（内部区域 / 地理位置）、范围（区域或州）、月份、维度（网点类型、经营模式、功能类型、网龄、片区 RM、财务中心）、地图着色。筛选同时作用于 KPI、地图、异常和表格。</li>
+<li><b>KPI</b>：加班费、环比、在职人数、健康度、人均加班小时、每千票加班费、人均票量（人效）、违规次数、加班费占工资、实发比规则推算、严重异常数。显示「待接入」表示还没导入对应数据。</li>
+<li><b>地图</b>：可缩放拖动。着色可选健康度、人均加班小时、每千票加班费、人效、违规次数、加班费占工资；非健康度的指标按五分位着色，越亮越高。在线地图加载失败会自动切换离线地图。</li>
+<li><b>点网点</b>：右侧显示健康度构成（五项得分）、指标、本网点员工异常、交货转运中心/集散点（地图上虚线连接）、当地工会规则。可以点「用这个网点出题」。</li>
+<li><b>搜索</b>：输入网点编号、名称、简称，或员工工号，直接定位。</li></ol>
+<figure><img src="data:image/jpeg;base64,{outlet}"><figcaption>图 3 网点详情：健康度构成和本网点员工异常。</figcaption></figure>
+
+<h2 id="s4">4 异常规定</h2>
+<p>每条规则有「关注」和「严重」两个阈值，在「数据接口」右侧直接改，改完立即生效（存在本机）。默认值如下：</p>
+<table><tr><th>规则</th><th>对象</th><th>关注</th><th>严重</th><th>依据 / 说明</th></tr>
+<tr><td>单日加班超 2 小时的天数</td><td>员工</td><td>1</td><td>5</td><td>CLT art. 59</td></tr>
+<tr><td>两班间休息不足 11 小时</td><td>员工</td><td>1</td><td>3</td><td>CLT art. 66</td></tr>
+<tr><td>午休不足 1 小时</td><td>员工</td><td>1</td><td>5</td><td>CLT art. 71</td></tr>
+<tr><td>连续上班超过 6 天</td><td>员工</td><td>—</td><td>1</td><td>CLT art. 67、DSR</td></tr>
+<tr><td>未成年人加班</td><td>员工</td><td>—</td><td>有加班即严重</td><td>CLT art. 413</td></tr>
+<tr><td>员工月加班小时</td><td>员工</td><td>44 h</td><td>60 h</td><td>约每天 2 小时</td></tr>
+<tr><td>连续 3 个月高加班</td><td>员工</td><td>44 h</td><td>60 h</td><td>惯常加班，TST Súmula 291（取消时有赔偿风险）</td></tr>
+<tr><td>加班费少付</td><td>员工</td><td>3%</td><td>10%</td><td>实发比 月薪÷除数×当地工会比例（含月度分档）推算值少</td></tr>
+<tr><td>加班费多付</td><td>员工</td><td>10%</td><td>25%</td><td>按天分档的州（PE、RS 等）不查多付</td></tr>
+<tr><td>加班费占月薪</td><td>员工</td><td>30%</td><td>50%</td><td></td></tr>
+<tr><td>工时银行余额</td><td>员工</td><td>100 h</td><td>150 h</td><td>部分 CCT 上限 150 h</td></tr>
+<tr><td>网点健康度偏低</td><td>网点</td><td>≤ 70</td><td>≤ 50</td><td>见第 5 节</td></tr>
+<tr><td>网点人均加班小时</td><td>网点</td><td>44 h</td><td>60 h</td><td></td></tr>
+<tr><td>每千票加班费是同类中位数的倍数</td><td>网点</td><td>2×</td><td>3×</td><td>同类 = 同网点类型 + 同功能类型</td></tr>
+<tr><td>每百人违规次数</td><td>网点</td><td>20</td><td>50</td><td></td></tr>
+<tr><td>加班费占工资总额</td><td>网点</td><td>10%</td><td>20%</td><td></td></tr>
+<tr><td>区域加班费环比上涨</td><td>区域</td><td>50%</td><td>100%</td><td>且比上月多出 R$ 10 万以上</td></tr>
+<tr><td>区域加班结构偏离前 3 月均值</td><td>区域</td><td>12 pp</td><td>20 pp</td><td>5 月 / 11 月工时银行结算最多只算「关注」</td></tr></table>
+
+<h2 id="s5">5 健康度怎么算</h2>
+<p>每个网点每月 0–100 分，<b>健康度 = 100 − 扣分</b>：</p>
+<table><tr><th>项目</th><th>权重</th><th>满扣条件</th></tr>
+<tr><td>合规</td><td>30</td><td>每人每月 1 次违规（超 2 小时、未满 11 小时、吃饭不足、连续超 6 天）</td></tr>
+<tr><td>强度</td><td>25</td><td>人均加班 20 小时起扣，60 小时扣满</td></tr>
+<tr><td>成本</td><td>20</td><td>加班费占工资 5% 起扣，20% 扣满</td></tr>
+<tr><td>准确</td><td>15</td><td>实发和工会规则推算偏差 0 起扣，10% 扣满</td></tr>
+<tr><td>人效</td><td>10</td><td>每千票加班费为同类中位数 1 倍起扣，3 倍扣满</td></tr></table>
+<p>缺数据的项不计，按其余项折算。≥85 健康，70–85 关注，50–70 预警，&lt;50 高危。区域和全公司的健康度 = 各网点按在职人数加权平均。</p>
+
+<h2 id="s6">6 每月复盘流程</h2>
+<ol><li>月初导入上月人员明细和业务量（或等接口自动拉取）。</li>
+<li>打开「异常复盘」，先读<b>复盘摘要</b>：加班费、环比、健康度变化、异常数、新增、连续两个月以上、最多的规则、处理进度。</li>
+<li>看<b>区域健康度</b>找最差区域，点一下就只看这个区域；看<b>按规则统计</b>，点一行就只看这条规则。</li>
+<li>在<b>异常处理台</b>逐条核实：状态改为「合理 / 整改中 / 已整改」，备注写原因或整改措施。「连续月数」≥ 2 的是屡发问题，优先处理。</li>
+<li>点「导出 Excel」得到异常清单和网点健康度两张表；点「打印 / 存 PDF」生成复盘报告。</li>
+<li>点「导出处理记录」把状态和备注发给同事，对方用「导入处理记录」合并，大家看到的进度就一致。</li></ol>
+<figure><img src="data:image/jpeg;base64,{rev}"><figcaption>图 4 异常复盘：摘要、区域健康度、健康度趋势、按规则统计、处理台。</figcaption></figure>
+
+<h2 id="s7">7 工会地图与练习</h2>
+<p>工会地图可缩放拖动，点州看规则；蓝灰色的州有特殊规则。练习页右侧显示这道题所在网点、地图和适用工会规则；答错的题进错题本，可以重做。最低工资可改（2026 年 R$ 1.621，2027-01-01 起 R$ 1.743）。</p>
+<figure><img src="data:image/jpeg;base64,{uni}"><figcaption>图 5 工会地图（SP）。</figcaption></figure>
+<figure><img src="data:image/jpeg;base64,{quiz}"><figcaption>图 6 练习：题目、网点位置和工会规则。</figcaption></figure>
+
+<h2 id="s8">8 常见问题</h2>
+<table><tr><th>问题</th><th>处理</th></tr>
+<tr><td>右上角显示黄色「演示数据」</td><td>当前是随机生成的演示数据，不是真实数据。到「数据接口」点「清除已导入数据」，再导入真实数据。</td></tr>
+<tr><td>提示「未对上编号」</td><td>文件里的网点编号在网点表里找不到，核对编号（不要有前导空格、不要被 Excel 转成科学计数）。</td></tr>
+<tr><td>很多「加班费少付 / 多付」</td><td>先确认加班费列是否不含 DSR、津贴是否填在「津贴」列、除数是否正确；按天分档的州只能查少付。</td></tr>
+<tr><td>地图是灰色块</td><td>在线地图需要网络；断网时点「离线地图」。</td></tr>
+<tr><td>Excel 导入/导出没反应</td><td>读写 .xlsx 需要联网加载组件；断网时改用 CSV（导出会自动退回 CSV）。</td></tr>
+<tr><td>工会规则以什么为准</td><td>取自 REGRAS DE PONTO POR SINDICATO 表；实际以最新 CCT 为准。</td></tr></table>
+</main></body></html>

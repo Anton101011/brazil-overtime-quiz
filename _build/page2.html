@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巴西加班费大屏与练习</title>
+<style>/*LEAFLET_CSS*/</style>
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--card:#191919;--card2:#222;--line:#2e2e2e;--ink:#efefef;--mut:#9c9c9c;--acc:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+@media(min-width:1800px){body{font-size:17px}}
+header,nav,main{padding-inline:clamp(12px,2vw,28px)}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:14px 6px}
+h1{font-size:clamp(22px,2.4vw,30px);font-weight:600;margin:0}
+h2{font-size:16px;font-weight:600;margin:0 0 10px}
+.sub,.mut{color:var(--mut)}.sub{margin:2px 0 0;font-size:14px;max-width:90ch}.mut{font-size:13px}
+button,select,input{font:inherit;color:var(--ink)}
+button,select,input{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card2)}
+button{cursor:pointer}button:hover{border-color:var(--mut)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button[aria-pressed=true]{border-color:var(--ink);background:#333}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+[role=tab]{position:relative;border:0;background:none;border-radius:0;color:var(--mut)}
+[role=tab][aria-selected=true]{color:var(--ink)}
+[role=tab][aria-selected=true]::after{content:"";position:absolute;inset:auto 0 0;border-bottom:3px solid var(--acc)}
+main{padding-block:14px 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpis b{display:block;font-size:clamp(20px,2vw,28px);font-weight:600;line-height:1.2}
+.kpis span{color:var(--mut);font-size:13px}
+.g2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:12px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px;margin-top:12px}
+@media(max-width:1000px){.g2{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:minmax(0,1fr)}}
+#map{height:clamp(420px,calc(100vh - 300px),860px);border-radius:8px;background:#111}
+.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:10px}
+#panel{max-height:clamp(420px,calc(100vh - 248px),912px);overflow:auto}
+.res{display:grid;gap:4px;margin-top:6px}.res button{text-align:left}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:6px 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:13px;color:var(--mut)}
+.chk input{min-height:0;width:16px;height:16px}
+.kv{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:4px 10px;margin:8px 0;font-size:14px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:13px;color:var(--mut)}
+svg text{fill:var(--mut);font-size:12px}
+svg .ax{stroke:var(--line)}
+.umap path{fill:#2a2a2a;stroke:var(--bg);stroke-width:1.5;cursor:pointer}.umap path.sp{fill:#3b4a5e}.umap path:hover{fill:#4a5a70}.umap path.on{fill:#7a8fb0;stroke:#fff;stroke-width:2.5}.umap text{fill:var(--ink);font-size:13px;font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#000;stroke-width:3}
+svg .hit{fill:transparent;cursor:pointer}svg .hit:hover{fill:rgba(255,255,255,.06)}
+#tip{position:fixed;pointer-events:none;z-index:2000;background:#000;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:pre;max-width:360px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.on td{background:#262626}tbody tr[data-reg]{cursor:pointer}
+.scroll{overflow:auto;max-height:420px}
+.q{font-size:17px;margin:10px 0 14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.facts div{background:var(--card2);border-radius:8px;padding:8px 10px}.facts span{display:block;color:var(--mut);font-size:12px}
+.big{font-size:34px;font-weight:300;color:var(--acc)}
+ol code{background:var(--card2);padding:1px 5px;border-radius:5px;font:13px Consolas,monospace;overflow-wrap:anywhere}
+.ok{color:var(--s3);font-weight:600}.no{color:#eb6263;font-weight:600}
+.bar{height:6px;background:var(--card2);border-radius:3px}.bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><h1 id="ttl"></h1><p class="sub" id="sub"></p></div>
+<div class="row"><button data-l="zh">中文</button><button data-l="en">EN</button><button data-l="pt">PT</button><button id="b-full"></button></div></header>
+<nav role="tablist" aria-label="Views"><button role="tab" id="t-dash" data-tab="dash"></button><button role="tab" id="t-uni" data-tab="uni"></button><button role="tab" id="t-quiz" data-tab="quiz"></button></nav>
+<main>
+<section id="v-dash" role="tabpanel" aria-labelledby="t-dash">
+ <div class="row" id="filt"></div><div class="kpis" id="kpi"></div>
+ <div class="g2"><div class="card"><div class="row" style="margin-bottom:8px"><input id="find" style="flex:1 1 240px"><span id="mbar" class="row"></span></div>
+   <div class="res" id="res"></div><div id="map"></div><div class="leg" id="leg"></div></div>
+  <aside class="card" id="panel"></aside></div>
+ <div class="g3" id="charts"></div>
+</section>
+<section id="v-uni" role="tabpanel" aria-labelledby="t-uni" hidden></section>
+<section id="v-quiz" role="tabpanel" aria-labelledby="t-quiz" hidden></section>
+</main>
+<div id="tip" hidden></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*LEAFLET_JS*/</script>
+<script>
+{
+/* D.o rows: 0 code,1 name,2 short,3 parent,4 type(0 网点 1 中心 2 代理区 3 总部),5 self-run,6 DC,7 hub,8 UF,9 city,10 region,11 lat,12 lon,13 address,14 hours,15 function,16 hubs,17 DCs,18 opened,19 local-union index */
+const $=i=>document.getElementById(i),D=JSON.parse($('data').textContent),KEY='he-board-v3';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+st.cfg=Object.assign({src:'cct',sm:1621},st.cfg);st.stats=st.stats||{};st.wrong=st.wrong||[];st.streak=st.streak||0;
+const S={lang:st.lang||'zh',tab:'dash',uf:'SP',mode:'int',reg:'all',m:10,sel:null,base:'online',note:0,show:{tc:1,dc:1,own:1,fr:1,adm:0},type:'all',q:null,input:'',done:null};
+const W={
+ttl:['巴西加班费大屏与练习','Brazil overtime board & practice','Painel e treino de horas extras'],
+sub:['网点位置、所属区域、工会规则取自实际数据；加班费按内部区域统计。练习题把员工放在真实网点，按当地工会规则出题。','Outlet locations, regions and union rules come from company data; overtime cost is by internal region. Practice puts an employee at a real outlet under its local union rules.','Localização, regional e regras sindicais vêm dos dados da empresa; o custo de HE é por regional interna. O treino coloca o empregado numa unidade real com a regra sindical local.'],
+dash:['大屏总览','Board','Painel'],uni:['工会地图','Union map','Mapa sindical'],uHint:['点击州查看工会规则。蓝灰色的州有特殊规则（加班分档、比例高于 50%、夜班高于 20%、工时银行对半或加班餐补）；圆点是网点，大点是转运中心。','Click a state to see its union rules. Blue-grey states have special rules (tiers, OT above 50%, night above 20%, half-bank or OT meal allowance); dots are outlets, large dots are hubs.','Clique num estado para ver as regras. Estados azul-acinzentados têm regras especiais (faixas, HE acima de 50%, noturno acima de 20%, banco 50/50 ou auxílio refeição); pontos são unidades, pontos grandes são centros.'],uSp:['有特殊规则','Special rules','Regras especiais'],uHubs:['该州转运中心和集散点','Hubs and DCs in this state','Centros e pontos no estado'],uAll:['各州规则一览','All states','Resumo por estado'],quiz:['练习','Practice','Treino'],full:['全屏','Full screen','Tela cheia'],
+view:['视角','View','Visão'],int:['内部区域','Internal regions','Regionais'],geo:['地理位置','Geography','Geografia'],scope:['范围','Scope','Recorte'],all:['全部','All','Todos'],month:['月份','Month','Mês'],
+kHe:['加班费 · {0}','Overtime · {0}','HE · {0}'],kMom:['环比','vs previous month','vs mês anterior'],kYtd:['1 月至 {0} 累计','Jan to {0}','Jan até {0}'],kOc:['其中不含待命费 {0}','On-call excluded: {0}','Sobreaviso à parte: {0}'],
+kOut:['网点（不含片区）','Outlets (excl. area offices)','Unidades (sem escritórios)'],
+geoNote:['加班费只按内部区域统计（按人所属区域），地理视角下图表显示全公司合计；地图和网点表按州筛选。','Overtime cost exists only by internal region (per person), so charts show the company total here; the map and outlet table follow the state filter.','O custo de HE só existe por regional (por pessoa); aqui os gráficos mostram o total e o mapa e a tabela seguem o filtro de estado.'],
+cTrend:['月度加班费','Overtime cost by month','Custo de HE por mês'],cMix:['月度构成','Mix by month','Composição por mês'],cReg:['各区域对比 · {0}','Regions · {0}','Regionais · {0}'],cOut:['网点分布','Outlets by group','Unidades por grupo'],cVer:['工资项明细 · {0}','Pay items · {0}','Verbas · {0}'],
+tbl:['表格','Table','Tabela'],code:['代码','Code','Código'],item:['项目','Item','Verba'],grp:['分类','Group','Grupo'],prev:['上月','Prev.','Anterior'],chg:['变化','Change','Variação'],ytd:['累计','YTD','Acum.'],tot:['合计','Total','Total'],
+G:[['DSR 休息日补偿','DSR reflex','DSR'],['加班费','Overtime','Hora extra'],['隔日休息不足','Interjornada','Interjornada'],['工时银行结算','Hour bank','Banco de horas'],['待命费','On-call','Sobreaviso']],
+K:{tc:['转运中心','Transfer hub','Centro de transferência'],dc:['集散点','Distribution point','Ponto de distribuição'],own:['自营网点','Company outlet','Unidade própria'],fr:['加盟网点','Franchise outlet','Franqueada'],adm:['片区/代理区','Area office','Escritório regional']},
+MAC:{N:['北部','North','Norte'],NE:['东北部','Northeast','Nordeste'],CO:['中西部','Center-West','Centro-Oeste'],SE:['东南部','Southeast','Sudeste'],S:['南部','South','Sul']},
+hq:['总部/其他','HQ/other','Matriz/outros'],on:['在线地图','Online map','Mapa online'],off:['离线地图','Offline map','Mapa offline'],fail:['在线地图加载失败，已切换到离线地图。','Online tiles failed; switched to the offline map.','O mapa online falhou; trocado para o offline.'],
+find:['搜索网点编号、名称或简称','Search code, name or short name','Buscar código, nome ou sigla'],hint:['点击地图上的点，或搜索网点，查看位置、所属区域和工会规则。','Click a dot or search to see an outlet, its region and union rules.','Clique num ponto ou busque para ver unidade, regional e regras sindicais.'],
+dReg:['所属区域','Region','Regional'],dPar:['所属网点','Parent','Superior'],dCity:['城市','City','Cidade'],dMac:['地理大区','Macro region','Região'],dAddr:['地址','Address','Endereço'],dLL:['纬度, 经度','Lat, lon','Lat, lon'],dHrs:['营业时间','Hours','Horário'],dOpen:['开网时间','Opened','Abertura'],dFunc:['功能','Function','Função'],dTc:['交货转运中心','Hands over to hub','Entrega no centro'],dDc:['交货集散点','Hands over to DC','Entrega no ponto'],dUn:['当地工会','Local unions','Sindicatos locais'],
+dHe:['所属区域加班费 · {0}','Region overtime · {0}','HE da regional · {0}'],here:['用这个网点出题','Practice at this outlet','Treinar nesta unidade'],onMap:['在地图上查看','Show on map','Ver no mapa'],
+oper:['操作 OPERAÇÃO','Operations','Operação'],office:['行政 OFFICE','Office','Office'],unions:['工会','Union','Sindicato'],he:['一般加班','Regular OT','HE comum'],hed:['周日/节假日','Sunday/holiday','Domingo/feriado'],not:['夜班补贴','Night premium','Adicional noturno'],bh:['工时银行','Hour bank','Banco de horas'],bm:['结算月','Settlement','Acerto'],ar:['加班餐补','OT meal allowance','Auxílio refeição'],punch:['打卡次数','Punches','Registros'],orig:['CCT 原文（葡语）','CCT text (Portuguese)','Texto da CCT'],
+bhNone:['不适用，加班当月发','Not used: paid in the month','Não se aplica: pago no mês'],bhEvery:['每 {0} 个月结算','Settled every {0} months','Acerto a cada {0} meses'],bhNeed:['CCT 未规定，需单独签协议','Not in CCT; needs an agreement','Não previsto; exige acordo'],bhAct:['集体协议，{0} 个月','Collective agreement, {0} months','Acordo coletivo, {0} meses'],bhSplit:['；一半进银行、一半当月发','; half banked, half paid','; 50% banco, 50% folha'],bhLim:['；上限 150 小时','; capped at 150 h','; limite de 150 h'],
+flat:['{0}%','{0}%','{0}%'],mon:['每月前 {0} 小时 {1}%，超出 {2}%','First {0} h a month {1}%, then {2}%','{1}% até {0} h/mês; acima {2}%'],day:['每天前 {0} 小时 {1}%，之后 {2}%','First {0} h a day {1}%, then {2}%','{1}% nas {0} primeiras h do dia; depois {2}%'],arD:['当天加班超过 {0} 小时，发 R$ {1}','Over {0} h of OT in a day pays R$ {1}','Mais de {0} h extras no dia: R$ {1}'],
+type:['题型','Type','Tipo'],rand:['全部随机','All, random','Todas'],src:['比例来源','Rates','Percentuais'],cct:['工会规则','Union rules','Regra sindical'],law:['法定最低','Legal minimum','Mínimo legal'],sm:['最低工资 R$','Minimum wage R$','Salário mínimo R$'],
+your:['你的答案（R$）','Your answer (R$)','Sua resposta (R$)'],submit:['提交','Submit','Responder'],show:['看解析','Show solution','Ver resolução'],next:['下一题','Next','Próxima'],nan:['请输入数字，例如 123,45','Enter a number, e.g. 123.45','Digite um número, ex. 123,45'],
+right:['正确','Correct','Correto'],close:['接近（四舍五入误差内）','Close (rounding)','Quase (arredondamento)'],wrong:['不对','Not right','Incorreto'],ans:['正确答案','Correct answer','Resposta correta'],steps:['计算步骤','Steps','Passos'],
+tol:['判分容差：±R$ 0,05 或 ±0,5%（取较大者）。','Tolerance: ±R$ 0.05 or ±0.5%, whichever is larger.','Tolerância: ±R$ 0,05 ou ±0,5% (o maior).'],lawMode:['当前按法定最低标准出题：加班 50%、周日节假日 100%、夜班 20%。','Using legal minimums: 50%, Sunday/holiday 100%, night 20%.','Usando mínimos legais: 50%, domingo/feriado 100%, noturno 20%.'],
+where:['这个人在哪','Where this person works','Onde trabalha'],answered:['已答','Answered','Respondidas'],acc:['正确率','Accuracy','Acertos'],streak:['连对','Streak','Sequência'],mist:['错题本（最近 10 道）','Mistakes (last 10)','Erros (últimos 10)'],none:['还没有错题。','No mistakes yet.','Nenhum erro.'],redo:['重做','Redo','Refazer'],clear:['清空','Clear','Limpar'],you:['你答','You','Você'],lv:['难度','Level','Nível'],
+note:['仅供学习。工会规则取自 REGRAS DE PONTO POR SINDICATO 表，实际以最新 CCT 为准；2026 年最低工资 R$ 1.621，2027-01-01 起 R$ 1.743。','For study only. Union rules come from the REGRAS DE PONTO POR SINDICATO sheet; the latest CCT prevails. Minimum wage R$ 1,621 in 2026, R$ 1,743 from 2027-01-01.','Apenas estudo. Regras da planilha REGRAS DE PONTO POR SINDICATO; vale a CCT vigente. Salário mínimo R$ 1.621 (2026), R$ 1.743 a partir de 01/01/2027.'],
+N:{hora:['时薪（含津贴）','Hourly rate','Valor hora'],he50:['一般加班','Regular OT','HE comum'],he100:['周日/节假日加班','Sunday/holiday OT','HE domingo/feriado'],bank:['工时银行到期结算','Hour-bank payout','Acerto do banco'],split:['工时银行对半规则','Half-bank rule','Banco 50/50'],inter:['Interjornada 少休','Interjornada','Interjornada'],intra:['吃饭时间不足','Short meal break','Intrajornada'],ar:['加班餐补','OT meal allowance','Auxílio refeição'],dsr:['DSR 反射','DSR reflex','Reflexo no DSR'],night:['夜间加班','Night OT','HE noturna'],combo:['综合题','Combined','Combinada']},
+P:{hora:['计算该员工的时薪。津贴要并入计算基数。','Work out the hourly rate. Premiums go into the base.','Calcule o valor hora. Os adicionais integram a base.'],
+he50:['计算当月一般加班费（工会规则：{he}）。','Work out regular overtime this month (union rule: {he}).','Calcule as HE comuns do mês (regra: {he}).'],
+he100:['员工在周日或节假日上班且没有补休，计算这部分加班费（{hed}）。','Sunday or holiday work with no day off in lieu. Work out the pay ({hed}).','Trabalho em domingo ou feriado sem folga. Calcule o valor ({hed}).'],
+bank:['行政岗，加班进工时银行。结算月仍有正余额，按 {r} 结算，计算金额。','Office role; the positive balance at settlement is paid at {r}. Work out the payout.','Cargo administrativo; o saldo positivo no acerto é pago a {r}. Calcule.'],
+split:['行政岗。CCT 规定每天加班一半进工时银行、一半当月发（{r}），计算本月应发。','Office role. Half of daily OT is banked, half paid ({r}). Work out this month\'s pay.','Cargo administrativo. 50% das HE vão ao banco e 50% à folha ({r}). Calcule a folha.'],
+inter:['两个班之间没休够 11 小时，计算少休部分应付金额（按 {r}）。','Less than 11 h rest between shifts. Work out the pay owed (at {r}).','Menos de 11 h entre jornadas. Calcule as horas suprimidas (a {r}).'],
+intra:['工作超过 6 小时、吃饭不足 1 小时，计算少休部分（按 {r}，补偿性，不计入 DSR）。','Over 6 h worked with under 1 h break. Work out the pay (at {r}; indemnity, no DSR).','Mais de 6 h com intervalo menor que 1 h. Calcule (a {r}; indenizatória, sem DSR).'],
+ar:['CCT 规定：{ar}。按本月每天加班时长，计算餐补合计。','The CCT says: {ar}. From each day\'s OT, work out the total.','A CCT prevê: {ar}. Com as HE de cada dia, calcule o total.'],
+dsr:['已知当月加班类合计，计算 DSR 反射。','Given the month\'s OT total, work out the DSR reflex.','Dado o total de HE do mês, calcule o reflexo no DSR.'],
+night:['员工在 22:00–05:00 内加班。夜班补贴 {not} 与加班 {r} 叠加，夜间 1 小时按 52 分 30 秒。','Overtime within 22:00–05:00. Night premium {not} stacks with OT {r}; a night hour is 52 min 30 s.','HE entre 22:00 e 05:00. Noturno de {not} somado à HE de {r}; hora noturna de 52min30s.'],
+combo:['计算当月合计：一般加班（{he}）+ 周日节假日（{hed}）+ interjornada + 吃饭不足 + DSR。Interjornada 计入 DSR，吃饭不足不计入。','Month total: regular OT ({he}) + Sunday/holiday ({hed}) + interjornada + meal break + DSR. Interjornada counts in DSR; the meal break does not.','Total do mês: HE comum ({he}) + domingo/feriado ({hed}) + interjornada + intrajornada + DSR. A interjornada reflete no DSR; a intrajornada não.']},
+F:{sal:['月薪','Salary','Salário'],div:['除数','Divisor','Divisor'],ad:['津贴','Premium','Adicional'],adN:['无','None','Nenhum'],peri:['危险津贴 30%（基本工资）','Hazard 30% (base salary)','Periculosidade 30% (salário)'],ins:['有害津贴 {0}%（最低工资）','Unhealthy {0}% (minimum wage)','Insalubridade {0}% (mínimo)'],sm:['最低工资','Minimum wage','Salário mínimo'],h:['加班小时','OT hours','Horas extras'],days:['每天加班','OT per day','HE por dia'],h2:['周日/节假日小时','Sunday/holiday hours','Horas domingo/feriado'],bh:['工时银行余额','Bank balance','Saldo do banco'],end:['第 1 天下班','Day 1 out','Saída dia 1'],start:['第 2 天上班','Day 2 in','Entrada dia 2'],month:['月份','Month','Mês'],amt:['当月加班类合计','Month OT total','Total de HE'],du:['工作日（含周六）','Working days (incl. Sat)','Dias úteis (c/ sábado)'],df:['周日 + 节假日','Sundays + holidays','Domingos + feriados'],from:['夜间加班开始','Night OT start','Início'],to:['夜间加班结束','Night OT end','Fim'],work:['当天工作时长','Hours worked','Jornada'],pause:['实际吃饭休息','Actual break','Intervalo'],bm:['结算月','Settlement','Acerto']},
+T:{rule:['适用规则','Rule','Regra'],base:['计算基数','Base','Base'],hora:['时薪 = 基数 ÷ 除数','Rate = base ÷ divisor','Valor hora = base ÷ divisor'],he50:['一般加班费','Regular OT','HE comum'],tier:['档内 / 超档小时','In tier / above','Na faixa / acima'],he100:['周日/节假日加班费','Sunday/holiday OT','HE domingo/feriado'],bank:['工时银行结算','Bank payout','Pagamento do banco'],half:['一半进银行、一半当月发','Half banked, half paid','50% banco, 50% folha'],paid:['本月应发','Paid this month','Pago no mês'],rest:['实际休息','Actual rest','Descanso'],short:['少休 = 11h − 实际休息','Short = 11h − rest','Suprimido = 11h − descanso'],inter:['Interjornada 补偿','Interjornada pay','Interjornada'],ishort:['少休 = 60 − 实际休息','Missing = 60 − break','Suprimido = 60 − intervalo'],intra:['吃饭不足补偿','Meal-break pay','Intrajornada'],arDays:['符合条件的天数','Qualifying days','Dias com direito'],ar:['餐补合计','Allowance total','Total'],days:['工作日 / 周日节假日','Working days / Sundays+holidays','Dias úteis / domingos+feriados'],dsrBase:['DSR 基数','DSR base','Base do DSR'],dsr:['DSR = 基数 ÷ 工作日 × 周日节假日','DSR = base ÷ working days × Sundays','DSR = base ÷ dias úteis × domingos'],nh:['夜间小时 = 分钟 ÷ 52,5','Night hours = min ÷ 52.5','Horas noturnas = min ÷ 52,5'],night:['夜间加班费','Night OT','HE noturna'],total:['合计','Total','Total']}};
+const LI=()=>({zh:0,en:1,pt:2})[S.lang],LOC=()=>['zh-CN','en-US','pt-BR'][LI()];
+const pickL=a=>a[LI()],tr=(a,...v)=>{let s=pickL(Array.isArray(a)?a:W[a]);const o=typeof v[0]==='object'?v[0]:v;return s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??'')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fn=(n,d=2)=>n.toLocaleString('pt-BR',{maximumFractionDigits:d}),fm=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),f4=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4});
+const fmS=n=>'R$ '+(Math.abs(n)>=1e6?fn(n/1e6,1)+' mi':fn(n/1e3,0)+' mil'),pc=r=>fn(r*100)+'%',mu=r=>fn(1+r);
+const hm=m=>{m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],sum=a=>a.reduce((x,y)=>x+y,0);
+const nrm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+const mname=(m,short)=>new Date(2026,m,1).toLocaleDateString(LOC(),short?{month:'short'}:{month:'long',year:'numeric'});
+const COL=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'],HEX={tc:'#338ced',dc:'#e76624',own:'#00a888',fr:'#00a888',adm:'#9c9c9c'};
+const MACRO={N:'AC AM AP PA RO RR TO',NE:'AL BA CE MA PB PE PI RN SE',CO:'DF GO MS MT',SE:'ES MG RJ SP',S:'PR RS SC'},MAC={};
+for(const[k,v]of Object.entries(MACRO))for(const u of v.split(' '))MAC[u]=k;
+const byName={},byCode={};D.o.forEach((o,i)=>{byName[o[1]]=i;byCode[o[0]]=i});
+const kind=o=>o[7]?'tc':o[6]?'dc':o[4]>1||(o[4]===1&&!o[5])?'adm':o[5]?'own':'fr';
+const regName=r=>r?(S.lang==='zh'?`${r} ${D.regZh[r]}`:r):tr('hq');
+const inScope=o=>S.reg==='all'||(S.mode==='int'?o[10]===S.reg:MAC[o[8]]===S.reg||o[8]===S.reg);
+
+/* ---------- overtime data ---------- */
+const heOf=m=>S.mode==='int'&&S.reg!=='all'?D.cube[S.reg][m]:[0,1,2,3,4].map(g=>sum(D.reg.map(r=>D.cube[r][m][g])));
+const he4=m=>sum(heOf(m).slice(0,4));
+const tipAttr=s=>` data-tip="${esc(s)}"`;
+function lineChart(){
+  const v=[...Array(11)].map((_,m)=>he4(m)),w=600,h=210,l=58,b=24,mx=Math.max(...v)*1.1||1,x=m=>l+(w-l-10)/10*m,y=n=>h-b-(h-b-10)*n/mx;
+  let s='';for(let i=0;i<=4;i++){const n=mx/4*i;s+=`<line class="ax" x1="${l}" x2="${w-6}" y1="${y(n)}" y2="${y(n)}"/><text x="${l-6}" y="${y(n)+4}" text-anchor="end">${fmS(n).slice(3)}</text>`}
+  s+=`<path d="M${v.map((n,m)=>x(m)+','+y(n)).join('L')}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+  v.forEach((n,m)=>{s+=`<circle cx="${x(m)}" cy="${y(n)}" r="${m===S.m?6:4}" fill="${m===S.m?'var(--ink)':'var(--s1)'}" stroke="var(--card)" stroke-width="2"/><text x="${x(m)}" y="${h-6}" text-anchor="middle">${mname(m,1)}</text>
+   <rect class="hit" data-m="${m}" x="${x(m)-(w-l)/22}" y="0" width="${(w-l)/11}" height="${h-b}"${tipAttr(`${mname(m)}\n${fm(n)}${m?`\n${tr('kMom')}: ${fn((n/v[m-1]-1)*100,1)}%`:''}`)}/>`});
+  return`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${tr('cTrend')}">${s}</svg>`;
+}
+function mixChart(){
+  const v=[...Array(11)].map((_,m)=>heOf(m).slice(0,4)),w=600,h=210,l=58,b=24,mx=Math.max(...v.map(sum))*1.1||1,bw=(w-l-10)/11,y=n=>(h-b-10)*n/mx;
+  let s='';for(let i=0;i<=4;i++){const n=mx/4*i;s+=`<line class="ax" x1="${l}" x2="${w-6}" y1="${h-b-y(n)}" y2="${h-b-y(n)}"/><text x="${l-6}" y="${h-b-y(n)+4}" text-anchor="end">${fmS(n).slice(3)}</text>`}
+  v.forEach((g,m)=>{let top=h-b;const x=l+bw*m+bw*.2;g.forEach((n,k)=>{const hh=Math.max(0,y(n)-2);top-=y(n);s+=`<rect x="${x}" y="${top+2}" width="${bw*.6}" height="${hh}" rx="2" fill="${COL[k]}"/>`});
+    s+=`<text x="${x+bw*.3}" y="${h-6}" text-anchor="middle"${m===S.m?' style="fill:var(--ink);font-weight:600"':''}>${mname(m,1)}</text><rect class="hit" data-m="${m}" x="${l+bw*m}" y="0" width="${bw}" height="${h-b}"${tipAttr(mname(m)+'\n'+g.map((n,k)=>`${pickL(W.G[k])}: ${fm(n)}`).join('\n')+`\n${tr('tot')}: ${fm(sum(g))}`)}/>`});
+  return`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${tr('cMix')}">${s}</svg>`;
+}
+function regChart(){
+  const rows=D.reg.map(r=>({r,g:D.cube[r][S.m].slice(0,4)})).sort((a,b)=>sum(b.g)-sum(a.g)),w=600,rh=24,l=110,mx=sum(rows[0].g)||1,sc=(w-l-80)/mx;
+  let s='';rows.forEach((o,i)=>{const yy=i*rh+4,on=S.mode==='int'&&S.reg===o.r;let x=l;
+    s+=`<text x="${l-8}" y="${yy+13}" text-anchor="end"${on?' style="fill:var(--ink);font-weight:600"':''}>${esc(regName(o.r))}</text>`;
+    o.g.forEach((n,k)=>{const ww=Math.max(0,n*sc-2);s+=`<rect x="${x}" y="${yy}" width="${ww}" height="16" rx="2" fill="${COL[k]}"/>`;x+=n*sc});
+    s+=`<text x="${x+6}" y="${yy+13}">${fmS(sum(o.g))}</text><rect class="hit" data-reg="${o.r}" x="0" y="${yy-3}" width="${w}" height="${rh}"${tipAttr(regName(o.r)+' · '+mname(S.m)+'\n'+o.g.map((n,k)=>`${pickL(W.G[k])}: ${fm(n)}`).join('\n'))}/>`});
+  return`<svg viewBox="0 0 ${w} ${rows.length*rh+8}" role="img" aria-label="${tr('cReg',mname(S.m))}">${s}</svg>`;
+}
+const legend=()=>`<div class="leg">${W.G.slice(0,4).map((g,k)=>`<span><i style="background:${COL[k]}"></i>${pickL(g)}</span>`).join('')}</div>`;
+const table=(head,rows,t=1)=>`<div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i>=t?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+function outTable(){
+  const ks=['tc','dc','own','fr'],grp=S.mode==='int'?[...D.reg,'']:Object.keys(MACRO),c={};
+  for(const o of D.o){const g=S.mode==='int'?o[10]:MAC[o[8]],k=kind(o);if(k==='adm')continue;(c[g]??={})[k]=(c[g][k]||0)+1}
+  return table([tr('grp'),...ks.map(k=>pickL(W.K[k])),tr('tot')],grp.filter(g=>c[g]).map(g=>`<tr data-reg="${g||'all'}" class="${S.reg===g?'on':''}"><td>${esc(S.mode==='int'?regName(g):pickL(W.MAC[g]))}</td>${ks.map(k=>`<td class="n">${c[g][k]||0}</td>`).join('')}<td class="n"><b>${sum(Object.values(c[g]))}</b></td></tr>`));
+}
+function verTable(){
+  const one=S.mode==='int'&&S.reg!=='all',val=(v,m)=>m<0?0:one?v[S.reg][m]:sum(D.reg.map(r=>v[r][m]));
+  const rows=D.ver.map(([c,d,g,v])=>({c,d,g,a:val(v,S.m),p:val(v,S.m-1),y:sum([...Array(S.m+1)].map((_,m)=>val(v,m)))})).filter(r=>r.a||r.p).sort((a,b)=>b.a-a.a);
+  return table([tr('code'),tr('item'),tr('grp'),mname(S.m,1),tr('prev'),tr('chg'),tr('ytd')],rows.map(r=>`<tr><td>${r.c}</td><td>${esc(r.d)}</td><td>${esc(pickL(W.G[r.g]))}</td><td class="n">${fm(r.a)}</td><td class="n">${fm(r.p)}</td><td class="n">${fm(r.a-r.p)}</td><td class="n">${fm(r.y)}</td></tr>`),3);
+}
+function vDash(){
+  const opts=S.mode==='int'?[['all',tr('all')],...D.reg.map(r=>[r,regName(r)])]:[['all',tr('all')],...Object.keys(MACRO).map(k=>[k,pickL(W.MAC[k])]),...Object.keys(MAC).sort().map(u=>[u,u])];
+  $('filt').innerHTML=`<span class="mut">${tr('view')}</span><button data-mode="int" aria-pressed="${S.mode==='int'}">${tr('int')}</button><button data-mode="geo" aria-pressed="${S.mode==='geo'}">${tr('geo')}</button>
+   <label class="mut" for="f-reg">${tr('scope')}</label><select id="f-reg">${opts.map(([k,v])=>`<option value="${k}"${S.reg===k?' selected':''}>${esc(v)}</option>`).join('')}</select>
+   <label class="mut" for="f-m">${tr('month')}</label><select id="f-m">${[...Array(11)].map((_,m)=>`<option value="${m}"${S.m===m?' selected':''}>${mname(m)}</option>`).join('')}</select>${S.mode==='geo'?`<span class="mut">${tr('geoNote')}</span>`:''}`;
+  const a=he4(S.m),p=S.m?he4(S.m-1):0,os=D.o.filter(o=>inScope(o)&&kind(o)!=='adm'),cnt=k=>os.filter(o=>kind(o)===k).length;
+  $('kpi').innerHTML=[[fmS(a),tr('kHe',mname(S.m))+(S.mode==='int'&&S.reg!=='all'?' · '+S.reg:'')],[S.m?(a>=p?'+':'')+fn((a/p-1)*100,1)+'%':'–',tr('kMom')],[fmS(sum([...Array(S.m+1)].map((_,m)=>he4(m)))),tr('kYtd',mname(S.m,1))],
+   [os.length,tr('kOut')],[cnt('tc'),pickL(W.K.tc)],[cnt('dc'),pickL(W.K.dc)]].map(([b,s])=>`<div class="card"><b>${b}</b><span>${esc(s)}</span></div>`).join('');
+  $('charts').innerHTML=`<section class="card"><h2>${tr('cTrend')}</h2>${lineChart()}<details><summary class="mut">${tr('tbl')}</summary>${table([tr('month'),...W.G.slice(0,4).map(pickL),tr('tot')],[...Array(11)].map((_,m)=>{const g=heOf(m).slice(0,4);return`<tr><td>${mname(m)}</td>${g.map(n=>`<td class="n">${fm(n)}</td>`).join('')}<td class="n"><b>${fm(sum(g))}</b></td></tr>`}))}</details></section>
+   <section class="card"><h2>${tr('cMix')}</h2>${legend()}${mixChart()}</section>
+   <section class="card"><h2>${tr('cOut')}</h2>${outTable()}</section>
+   <section class="card" style="grid-column:1/-1"><h2>${tr('cVer',(S.mode==='int'&&S.reg!=='all'?regName(S.reg)+' · ':'')+mname(S.m))}</h2>${verTable()}</section>`;
+  $('mbar').innerHTML=`<button data-base="online" aria-pressed="${S.base==='online'}">${tr('on')}</button><button data-base="offline" aria-pressed="${S.base==='offline'}">${tr('off')}</button>`;
+  $('find').placeholder=tr('find');
+  $('leg').innerHTML=Object.keys(W.K).map(k=>`<label class="chk"><input type="checkbox" data-show="${k}"${S.show[k]?' checked':''}><i style="background:${k==='fr'||k==='adm'?'transparent':HEX[k]};border:2px solid ${HEX[k]}"></i>${pickL(W.K[k])}</label>`).join('')+(S.note?`<span>${tr('fail')}</span>`:'');
+  $('panel').innerHTML=S.sel==null?`<p class="mut" style="margin-top:0">${tr('hint')}</p><h2>${tr('cReg',mname(S.m))}</h2>${legend()}${regChart()}${regionCard()}`:outletCard(S.sel);
+  paintMap();
+}
+function regionCard(){
+  const g=heOf(S.m);return`<dl class="kv">${W.G.map((x,k)=>`<dt>${pickL(x)}</dt><dd>${fm(g[k])}</dd>`).join('')}<dt>${tr('tot')}</dt><dd><b>${fm(sum(g))}</b></dd></dl>`;
+}
+
+/* ---------- map ---------- */
+let map,tiles,states,grp,links,mk=[];
+function initMap(){
+  map=L.map('map',{preferCanvas:true,minZoom:3,zoomSnap:.25}).fitBounds([[-33.8,-73.9],[5.3,-34.8]]);map.createPane('st').style.zIndex=350;
+  const E='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_',base=L.tileLayer(E+'Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors'});
+  tiles=L.layerGroup([base,L.tileLayer(E+'Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16})]);
+  let fails=0;base.on('tileerror',()=>{if(++fails===6&&S.base==='online'){S.base='offline';S.note=1;setBase();vDash()}});
+  states=L.layerGroup(Object.entries(D.geo).map(([uf,r])=>L.polygon(r,{pane:'st',color:'#3a3a3a',weight:1,fillColor:'#1d1d1d',fillOpacity:1}).bindTooltip(uf,{sticky:true})));
+  grp=L.layerGroup().addTo(map);links=L.layerGroup().addTo(map);
+  D.o.forEach((o,i)=>{mk[i]=L.circleMarker([o[11],o[12]]).bindTooltip(`${o[1]} · ${pickL(W.K[kind(o)])}`).on('click',()=>{S.sel=i;vDash()})});
+  setBase();
+}
+function setBase(){if(S.base==='online'){states.remove();tiles.addTo(map)}else{tiles.remove();states.addTo(map)}}
+const ORD=D.o.map((o,i)=>i).sort((a,b)=>'fr own adm dc tc'.indexOf(kind(D.o[a]))-'fr own adm dc tc'.indexOf(kind(D.o[b])));
+function paintMap(){
+  if(!map)return;grp.clearLayers();links.clearLayers();
+  for(const pass of[0,1])for(const i of ORD){const o=D.o[i],k=kind(o),inn=inScope(o);if(inn!==!!pass||(!S.show[k]&&i!==S.sel))continue;
+    const r={tc:7,dc:5,adm:4}[k]||3,c=inn?HEX[k]:'#4a4a4a',sel=i===S.sel;
+    mk[i].setRadius(sel?r+5:r).setStyle({color:sel?'#fff':c,weight:sel?3:k==='fr'||k==='adm'?1.4:1,fillColor:c,fillOpacity:k==='fr'||k==='adm'?0:.95,opacity:1});grp.addLayer(mk[i])}
+  const o=D.o[S.sel];if(!o)return;
+  for(const n of(o[16]+','+o[17]).split(',')){const j=byName[n.trim()];if(j!=null&&j!==S.sel)L.polyline([[o[11],o[12]],[D.o[j][11],D.o[j][12]]],{color:HEX[kind(D.o[j])],weight:2,dashArray:'6 6'}).addTo(links)}
+  mk[S.sel].bringToFront();
+}
+function outletCard(i){
+  const o=D.o[i],k=kind(o),link=s=>s.split(',').filter(Boolean).map(n=>byName[n.trim()]!=null?`<button data-oi="${byName[n.trim()]}" style="min-height:28px;padding:0 8px;margin:2px">${esc(n)}</button>`:esc(n)).join(' ')||'–';
+  const ps=[0,1].map(f=>D.prof[profFor(o,!!f)]).filter((p,j,a)=>p&&a.indexOf(p)===j),g=o[10]?D.cube[o[10]][S.m]:null;
+  return`<h2 style="font-size:20px;margin-bottom:4px">${esc(o[1])}</h2><div class="row"><span class="chip" style="border-color:${HEX[k]}">${pickL(W.K[k])}</span><span class="chip">${o[0]} · ${esc(o[2])}</span>${o[15]?`<span class="chip">${esc(o[15])}</span>`:''}</div>
+  <dl class="kv"><dt>${tr('dReg')}</dt><dd><b>${esc(regName(o[10]))}</b></dd><dt>${tr('dPar')}</dt><dd>${esc(o[3])}</dd><dt>${tr('dCity')}</dt><dd>${esc(o[9])} – ${o[8]}</dd><dt>${tr('dMac')}</dt><dd>${esc(pickL(W.MAC[MAC[o[8]]]||['','','']))}</dd>
+  <dt>${tr('dAddr')}</dt><dd>${esc(o[13]||'–')}</dd><dt>${tr('dLL')}</dt><dd>${o[11]}, ${o[12]}</dd><dt>${tr('dHrs')}</dt><dd>${esc(o[14]||'–')}</dd><dt>${tr('dOpen')}</dt><dd>${o[18]}</dd>
+  <dt>${tr('dTc')}</dt><dd>${link(o[16])}</dd><dt>${tr('dDc')}</dt><dd>${link(o[17])}</dd><dt>${tr('dUn')}</dt><dd>${esc(D.un[o[19]]||'–')}</dd></dl>
+  ${g?`<h2>${tr('dHe',mname(S.m))}</h2><dl class="kv">${W.G.map((x,j)=>g[j]?`<dt>${pickL(x)}</dt><dd>${fm(g[j])}</dd>`:'').join('')}<dt>${tr('tot')}</dt><dd><b>${fm(sum(g))}</b></dd></dl>`:''}
+  ${ps.map(p=>`<h2>${p.office?tr('office'):tr('oper')}</h2>${unionKV(p)}`).join('')}
+  ${o[5]&&o[10]&&k!=='adm'?`<button class="pri" data-here="${i}">${tr('here')}</button>`:''}`;
+}
+
+/* ---------- union rules ---------- */
+function profFor(o,office){
+  const ps=D.prof.map((p,i)=>[p,i]).filter(([p])=>p.uf===o[8]&&p.office===office),city=nrm(o[9]);
+  const ex=p=>p.name.split(')').slice(1).join(')').trim();
+  const m=ps.find(([p])=>ex(p)&&nrm(ex(p)).split(',').some(x=>x.trim()===city))||ps.find(([p])=>!ex(p))||ps[0];
+  return m?m[1]:-1;
+}
+const heTxt=he=>he.monthly?tr('mon',he.monthly,fn(he.r*100),fn(he.r2*100)):he.daily?tr('day',he.daily,fn(he.r*100),fn(he.r2*100)):tr('flat',fn(he.r*100));
+function bhTxt(p){const s=p.bh;if(!s)return tr('bhNone');let m=s.match(/A CADA (\d+) MESES/i),o;
+  o=m?tr('bhEvery',m[1]):/NECESSARIO ACORDO/i.test(s)?tr('bhNeed'):(m=s.match(/ACORDO COLETIVO (\d+)/i))?tr('bhAct',m[1]):s;return o+(p.split?tr('bhSplit'):'')+(p.bhLim?tr('bhLim'):'')}
+const unionKV=p=>`<dl class="kv"><dt>${tr('unions')}</dt><dd>${p.unions.map(esc).join('<br>')}</dd><dt>${tr('punch')}</dt><dd>${p.punch}</dd><dt>${tr('he')}</dt><dd><b>${esc(heTxt(p.he))}</b></dd><dt>${tr('hed')}</dt><dd>${pc(p.hed)}</dd><dt>${tr('not')}</dt><dd>${pc(p.not)}</dd>
+ <dt>${tr('bh')}</dt><dd>${esc(bhTxt(p))}${p.months?' · '+esc(p.months):''}</dd>${p.ar?`<dt>${tr('ar')}</dt><dd><b>${esc(tr('arD',fn(p.ar[0]),fn(p.ar[1])))}</b></dd>`:''}</dl>${p.orig?`<details><summary class="mut">${tr('orig')}</summary><p class="mut" style="white-space:pre-wrap">${esc(p.orig)}</p></details>`:''}`;
+
+/* ---------- questions ---------- */
+const TYPES=['hora','he50','he100','bank','split','inter','intra','ar','dsr','night','combo'],LV={hora:1,he50:1,he100:1,bank:1,split:2,inter:2,intra:2,ar:2,dsr:2,night:2,combo:3};
+const HOL=['1-1','4-3','4-21','5-1','9-7','10-12','11-2','11-15','11-20','12-25'];
+const QP=D.o.map((o,i)=>i).filter(i=>{const o=D.o[i];return o[5]&&o[4]<2&&o[10]&&kind(o)!=='adm'&&profFor(o,false)>=0});
+function days(m){let du=0,df=0;const n=new Date(2026,m+1,0).getDate();for(let d=1;d<=n;d++){const w=new Date(2026,m,d).getDay();if(w===0||HOL.includes((m+1)+'-'+d))df++;else du++}return[du,df]}
+function rates(q){
+  if(st.cfg.src==='law'||q.oi==null)return{r:.5,he:{r:.5},hed:1,not:.2,law:1,heTxt:'50%'};
+  const p=D.prof[q.pi];return{r:p.he.r,he:p.he,hed:p.hed,not:p.not,heTxt:heTxt(p.he),ar:p.ar?tr('arD',fn(p.ar[0]),fn(p.ar[1])):''};
+}
+const qText=q=>{const R=rates(q);return tr(W.P[q.type],{he:R.heTxt,hed:pc(R.hed),r:pc(R.r),not:pc(R.not),ar:R.ar})};
+function place(type){
+  const office=type==='bank'||type==='split',ok=i=>{const p=D.prof[profFor(D.o[i],office)];return p&&(type==='split'?p.split:type==='ar'?!!p.ar:type==='bank'?!!p.bh&&!p.split&&!!p.months:true)};
+  let f=S.fix!=null?[S.fix].filter(ok):QP.filter(i=>inScope(D.o[i])&&ok(i));if(!f.length)f=QP.filter(ok);
+  const oi=pick(f);return{oi,oc:D.o[oi][0],pi:profFor(D.o[oi],office),office};
+}
+function gen(type){
+  const p=Object.assign({type,sal:ri(36,120)*50,div:pick([220,220,220,200,180])},place(type)),he=D.prof[p.pi].he,cct=st.cfg.src==='cct';
+  if(type!=='dsr'&&type!=='ar'){const k=Math.random();p.ad=k<.25?{k:'peri'}:k<.5?{k:'ins',g:pick([10,20,20,40])}:{k:'none'}}
+  if(type==='he50'||type==='combo'){if(he.daily&&cct){p.days=[...Array(ri(4,8))].map(()=>ri(2,8)/2);p.h=sum(p.days)}else p.h=he.monthly&&cct?ri(he.monthly-12,he.monthly+30):ri(2,40)/2}
+  if(type==='he100')p.h=ri(2,16)/2;
+  if(type==='bank'){p.h=ri(4,60)/2;p.bm=D.prof[p.pi].months}
+  if(type==='split')p.h=ri(10,60);
+  if(type==='inter'||type==='combo'){let e,s;do{e=ri(80,95)*15;s=ri(20,32)*15}while(1440-e+s>=660||1440-e+s<360);p.end=e;p.start=s}
+  if(type==='intra'){p.work=pick([7,7.33,8,8,8.8,9,10]);p.pause=ri(0,11)*5}
+  if(type==='ar'){p.days=[...Array(ri(8,14))].map(()=>pick([.5,1,1.5,2,2,2.5,2.5,3,3.5,4]));delete p.sal;delete p.div}
+  if(type==='dsr'){delete p.sal;delete p.div;p.month=ri(0,11);p.amt=ri(300,3000)+ri(0,99)/100}
+  if(type==='night'){p.from=pick([1320,1350,1380]);p.dur=pick([60,90,120,150,180,210,240])}
+  if(type==='combo'){p.h2=pick([0,4,6,8,8,10]);p.pause=pick([60,30,40,45,50]);p.month=ri(0,11)}
+  return p;
+}
+function calc(p){
+  const R=rates(p),T=W.T,st0=[],sm=st.cfg.sm,add=(k,a,b)=>st0.push([pickL(T[k]),a,b]);
+  if(!R.law)add('rule',`${D.o[p.oi][8]} · ${D.prof[p.pi].name}`,p.type==='he100'?pc(R.hed):R.heTxt);
+  const hourly=()=>{let b=p.sal;const ad=p.ad||{k:'none'};
+    if(ad.k==='peri'){b=p.sal*1.3;add('base',`${fm(p.sal)} + 30% × ${fm(p.sal)}`,fm(b))}
+    if(ad.k==='ins'){b=p.sal+sm*ad.g/100;add('base',`${fm(p.sal)} + ${ad.g}% × ${fm(sm)}`,fm(b))}
+    const h=b/p.div;add('hora',`${fm(b)} ÷ ${p.div}`,f4(h));return h};
+  const ot=(h,n,r,k)=>{const v=h*n*(1+r);add(k,`${f4(h)} × ${fn(n)}h × ${mu(r)}`,fm(v));return v};
+  const tier=(h,a,b,he)=>{const v=h*(a*(1+he.r)+b*(1+he.r2));add('he50',`${f4(h)} × (${fn(a)}h × ${mu(he.r)} + ${fn(b)}h × ${mu(he.r2)})`,fm(v));return v};
+  const reg=(h,n)=>{const he=R.he;
+    if(he.monthly&&n>he.monthly)return tier(h,he.monthly,n-he.monthly,he);
+    if(he.daily&&p.days){const a=sum(p.days.map(d=>Math.min(d,he.daily))),b=sum(p.days.map(d=>Math.max(0,d-he.daily)));add('tier',p.days.map(d=>fn(d)+'h').join(' + '),`${fn(a)}h / ${fn(b)}h`);return tier(h,a,b,he)}
+    return ot(h,n,he.r,'he50')};
+  const inter=h=>{const r=1440-p.end+p.start;add('rest',`${hm(p.end)} → ${hm(p.start)}`,fn(r/60)+'h');add('short',`11 − ${fn(r/60)}`,fn((660-r)/60)+'h');return ot(h,(660-r)/60,R.r,'inter')};
+  const intra=h=>{add('ishort',`60 − ${p.pause}`,(60-p.pause)+' min');return ot(h,(60-p.pause)/60,R.r,'intra')};
+  const dsr=b=>{const[du,df]=days(p.month);add('days',mname(p.month),`${du} / ${df}`);const v=b/du*df;add('dsr',`${fm(b)} ÷ ${du} × ${df}`,fm(v));return v};
+  let a=0;
+  switch(p.type){
+    case'hora':a=hourly();break;
+    case'he50':a=reg(hourly(),p.h);break;
+    case'he100':a=ot(hourly(),p.h,R.hed,'he100');break;
+    case'bank':a=ot(hourly(),p.h,R.r,'bank');break;
+    case'split':{const h=hourly();add('half',`${fn(p.h)}h ÷ 2`,`${fn(p.h/2)}h / ${fn(p.h/2)}h`);a=ot(h,p.h/2,R.r,'paid');break}
+    case'inter':a=inter(hourly());break;
+    case'intra':a=intra(hourly());break;
+    case'ar':{const[lim,val]=D.prof[p.pi].ar,n=p.days.filter(d=>d>lim).length;add('arDays',`> ${fn(lim)}h: `+p.days.map(d=>d>lim?`[${fn(d)}]`:fn(d)).join(' '),String(n));a=n*val;add('ar',`${n} × ${fm(val)}`,fm(a));break}
+    case'dsr':a=dsr(p.amt);break;
+    case'night':{const h=hourly(),nh=p.dur/52.5;add('nh',`${p.dur} ÷ 52,5`,fn(nh,4)+'h');a=h*nh*(1+R.not)*(1+R.r);add('night',`${f4(h)} × ${fn(nh,4)} × ${mu(R.not)} × ${mu(R.r)}`,fm(a));break}
+    case'combo':{const h=hourly(),v1=reg(h,p.h),v2=p.h2?ot(h,p.h2,R.hed,'he100'):0,vi=inter(h),va=p.pause<60?intra(h):0,b=v1+v2+vi;
+      add('dsrBase',[v1,v2,vi].filter(Boolean).map(fm).join(' + '),fm(b));const d=dsr(b);a=b+va+d;add('total',[v1,v2,vi,va,d].filter(Boolean).map(fm).join(' + '),fm(a));break}
+  }
+  const k=p.type==='hora'?1e4:100;return{a:Math.round(a*k)/k,st:st0};
+}
+function facts(p){
+  const F=W.F,o=[],f=(k,v)=>o.push([pickL(F[k]),v]),dl=d=>d.map(x=>fn(x)+'h').join(' · ');
+  if(p.sal){f('sal',fm(p.sal));f('div',p.div);const ad=p.ad||{k:'none'};f('ad',ad.k==='peri'?pickL(F.peri):ad.k==='ins'?tr(F.ins,ad.g):pickL(F.adN));if(ad.k==='ins')f('sm',fm(st.cfg.sm))}
+  if(['he50','he100','split','combo'].includes(p.type))p.days?f('days',dl(p.days)):f('h',fn(p.h)+'h');
+  if(p.type==='combo')f('h2',fn(p.h2)+'h');
+  if(p.type==='bank'){f('bh',fn(p.h)+'h');if(p.bm)f('bm',p.bm)}
+  if(p.type==='ar')f('days',dl(p.days));
+  if(p.end!=null){f('end',hm(p.end));f('start',hm(p.start))}
+  if(p.work!=null)f('work',hm(Math.round(p.work*60)));
+  if(p.pause!=null)f('pause',p.pause+' min');
+  if(p.type==='dsr')f('amt',fm(p.amt));
+  if(p.month!=null){const[du,df]=days(p.month);f('month',mname(p.month));f('du',du);f('df',df)}
+  if(p.type==='night'){f('from',hm(p.from));f('to',hm(p.from+p.dur))}
+  return o;
+}
+function parse(s){s=String(s).replace(/R\$|\s/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if((s.match(/\./g)||[]).length>1||/^\d{1,3}\.\d{3}$/.test(s))s=s.replace(/\./g,'');return Number(s)}
+function newQ(){let ty=S.type;if(ty==='all')ty=st.wrong.length&&Math.random()<.3?pick(st.wrong).q.type:pick(TYPES);S.q=gen(ty);S.input='';S.done=null}
+function submit(reveal){
+  const u=parse(S.input),{a}=calc(S.q);if(!reveal&&!Number.isFinite(u)){S.done={err:1};return vQuiz()}
+  const d=reveal?Infinity:Math.abs(u-a),ok=d<=Math.max(.05,Math.abs(a)*.005),s=st.stats[S.q.type]??={n:0,ok:0};
+  S.done={u:reveal?null:u,a,ok,exact:d<=(S.q.type==='hora'?1e-4:.005)};s.n++;if(ok)s.ok++;st.streak=ok?st.streak+1:0;
+  if(!ok)st.wrong=[{q:S.q,u:S.done.u,a,at:Date.now()},...st.wrong].slice(0,50);save();vQuiz();
+}
+function vQuiz(){
+  const q=S.q,d=S.done,R=rates(q),o=D.o[q.oi],pr=D.prof[q.pi];
+  let res='';
+  if(d&&d.err)res=`<p class="no">${tr('nan')}</p>`;
+  else if(d)res=`<hr style="border-color:var(--line)"><p>${d.u==null?'':`<span class="${d.ok?'ok':'no'}">${d.ok?(d.exact?tr('right'):tr('close')):tr('wrong')}</span> · `}<span class="mut">${tr('ans')}</span></p><div class="big">${q.type==='hora'?f4(d.a):fm(d.a)}</div>
+   <h2 style="margin-top:12px">${tr('steps')}</h2><ol>${calc(q).st.map(s=>`<li>${esc(s[0])}: <code>${esc(s[1])}</code> = <b>${esc(s[2])}</b></li>`).join('')}</ol>`;
+  const tn=sum(Object.values(st.stats).map(s=>s.n)),to=sum(Object.values(st.stats).map(s=>s.ok));
+  $('v-quiz').innerHTML=`<div class="row" style="margin-bottom:12px"><label class="mut" for="q-ty">${tr('type')}</label><select id="q-ty">${['all',...TYPES].map(k=>`<option value="${k}"${S.type===k?' selected':''}>${k==='all'?tr('rand'):`${pickL(W.N[k])} · ${tr('lv')} ${LV[k]}`}</option>`).join('')}</select>
+   <label class="mut" for="q-src">${tr('src')}</label><select id="q-src"><option value="cct">${tr('cct')}</option><option value="law"${st.cfg.src==='law'?' selected':''}>${tr('law')}</option></select>
+   <label class="mut" for="q-sm">${tr('sm')}</label><input id="q-sm" type="number" min="0" step="1" value="${st.cfg.sm}" style="width:110px">${S.fix!=null?`<span class="chip">${esc(D.o[S.fix][1])} <button data-unfix style="min-height:22px;padding:0 6px">×</button></span>`:S.reg!=='all'?`<span class="chip">${tr('scope')}: ${esc(S.reg)}</span>`:''}</div>
+  <div class="g2"><section class="card" aria-live="polite"><div class="row"><span class="chip">${pickL(W.N[q.type])}</span><span class="chip">${tr('lv')} ${LV[q.type]}</span></div>
+   <p class="q">${esc(qText(q))}</p><div class="facts">${facts(q).map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+   <form class="row" id="fa"><label class="mut" for="ua">${tr('your')}</label><input id="ua" inputmode="decimal" autocomplete="off" value="${esc(S.input)}" style="width:180px;font-size:18px"${d&&!d.err?' disabled':''}>
+   ${d&&!d.err?`<button type="button" class="pri" id="b-next">${tr('next')}</button>`:`<button class="pri">${tr('submit')}</button><button type="button" id="b-show">${tr('show')}</button>`}</form>
+   <p class="mut">${tr('tol')}</p>${res}</section>
+   <aside class="card"><h2>${tr('where')}</h2><p style="margin:0"><b>${esc(o[1])}</b> · ${esc(o[9])} – ${o[8]}</p><p class="mut" style="margin:2px 0 8px">${esc(regName(o[10]))} · ${q.office?tr('office'):tr('oper')}</p>
+   <button data-oi="${q.oi}">${tr('onMap')}</button>${R.law?`<p class="mut">${tr('lawMode')}</p>`:unionKV(pr)}</aside></div>
+  <div class="g3"><section class="card"><div class="kpis" style="margin:0"><div><b>${tn}</b><span>${tr('answered')}</span></div><div><b>${tn?Math.round(to/tn*100)+'%':'–'}</b><span>${tr('acc')}</span></div><div><b>${st.streak}</b><span>${tr('streak')}</span></div></div>
+   ${TYPES.map(k=>{const s=st.stats[k];return`<div class="row" style="justify-content:space-between;font-size:13px;margin-top:6px"><span>${pickL(W.N[k])}</span><span class="mut">${s?s.ok+'/'+s.n:'–'}</span></div><div class="bar"><i style="width:${s?s.ok/s.n*100:0}%"></i></div>`}).join('')}</section>
+   <section class="card"><h2>${tr('mist')}</h2>${st.wrong.length?st.wrong.slice(0,10).map((w,i)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${pickL(W.N[w.q.type])} <span class="mut">${esc(D.o[byCode[w.q.oc]]?.[1]||'')} · ${tr('you')} ${w.u==null?'–':fm(w.u)} · ${tr('ans')} ${fm(w.a)}</span></span><button data-redo="${i}">${tr('redo')}</button></div>`).join('')+`<p><button id="b-clr">${tr('clear')}</button></p>`:`<p class="mut">${tr('none')}</p>`}</section></div>
+  <p class="mut">${tr('note')}</p>`;
+}
+
+/* ---------- union map ---------- */
+const PX=([la,lo])=>[(lo+74)*19.3,(6-la)*20],special=p=>p.he.monthly||p.he.daily||p.he.r!==.5||p.not!==.2||p.split||p.ar;
+const UF=Object.keys(D.geo).sort(),CEN={};for(const u of UF){const r=D.geo[u].reduce((a,b)=>b.length>a.length?b:a);const q=r.map(PX);CEN[u]=[sum(q.map(v=>v[0]))/q.length,sum(q.map(v=>v[1]))/q.length]}
+function vUni(){
+  const uf=S.uf,ps=D.prof.filter(p=>p.uf===uf),os=D.o.filter(o=>o[8]===uf&&(o[6]||o[7]));
+  const svg=UF.map(u=>`<path data-uf="${u}" class="${u===uf?'on':D.prof.some(p=>p.uf===u&&special(p))?'sp':''}" d="${D.geo[u].map(r=>'M'+r.map(v=>PX(v).map(n=>n.toFixed(0)).join(',')).join('L')+'Z').join('')}"><title>${u}</title></path>`).join('')
+   +D.o.filter(o=>kind(o)!=='adm').map(o=>{const[x,y]=PX([o[11],o[12]]),k=kind(o);return k==='tc'?`<circle cx="${x}" cy="${y}" r="5" fill="${HEX.tc}" stroke="#000"/>`:`<circle cx="${x}" cy="${y}" r="1.6" fill="${k==='dc'?HEX.dc:'#9c9c9c'}"/>`}).join('')
+   +UF.map(u=>`<text x="${CEN[u][0]}" y="${CEN[u][1]+4}">${u}</text>`).join('');
+  const one=(u,off)=>D.prof.filter(p=>p.uf===u&&p.office===off);
+  $('v-uni').innerHTML=`<p class="mut" style="margin-top:0">${tr('uHint')}</p><div class="leg"><span><i style="background:#3b4a5e;border-radius:2px"></i>${tr('uSp')}</span><span><i style="background:${HEX.tc}"></i>${pickL(W.K.tc)}</span><span><i style="background:${HEX.dc}"></i>${pickL(W.K.dc)}</span></div>
+  <div class="g2"><div class="card"><svg class="umap" viewBox="0 0 780 800" role="img" aria-label="${tr('uni')}">${svg}</svg></div>
+  <aside class="card" id="upanel" style="max-height:860px;overflow:auto"><h2 style="font-size:22px">${uf} · ${esc(pickL(W.MAC[MAC[uf]]))}</h2>
+   ${ps.map(p=>`<h2><span class="chip">${p.office?tr('office'):tr('oper')}</span> ${esc(p.name)}</h2>${unionKV(p)}`).join('')}
+   <h2>${tr('uHubs')}</h2><div class="row">${os.map(o=>`<button data-oi="${byCode[o[0]]}" style="min-height:30px;padding:0 8px">${esc(o[1])}</button>`).join('')||'–'}</div></aside></div>
+  <section class="card" style="margin-top:12px"><h2>${tr('uAll')}</h2>${table(['UF',tr('oper')+' · '+tr('he'),tr('not'),tr('office')+' · '+tr('bh'),tr('bm'),tr('ar')],UF.filter(u=>one(u,false).length).map(u=>{const o=one(u,false),f=one(u,true)[0];
+   return`<tr data-uf="${u}" class="${u===uf?'on':''}" style="cursor:pointer"><td><b>${u}</b></td><td>${[...new Set(o.map(p=>heTxt(p.he)))].map(esc).join('<br>')}</td><td>${[...new Set(o.map(p=>pc(p.not)))].join(' / ')}</td><td>${f?esc(bhTxt(f)):''}</td><td>${f?esc(f.months):''}</td><td>${f&&f.ar?esc(tr('arD',fn(f.ar[0]),fn(f.ar[1]))):''}</td></tr>`}),6)}</section>`;
+}
+
+/* ---------- shell ---------- */
+function render(){
+  document.documentElement.lang=LOC().slice(0,2)==='zh'?'zh-CN':S.lang;document.title=$('ttl').textContent=tr('ttl');$('sub').textContent=tr('sub');$('b-full').textContent=tr('full');
+  for(const b of document.querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',b.dataset.l===S.lang);
+  for(const k of['dash','uni','quiz']){$('t-'+k).textContent=tr(k);$('t-'+k).setAttribute('aria-selected',S.tab===k);$('v-'+k).hidden=S.tab!==k}
+  if(S.tab==='dash'){if(!map)initMap();vDash();map.invalidateSize()}else if(S.tab==='uni')vUni();else vQuiz();
+  if(map)D.o.forEach((o,i)=>mk[i].setTooltipContent(`${o[1]} · ${pickL(W.K[kind(o)])}`));
+}
+function findList(){
+  const s=nrm($('find').value);$('res').innerHTML=s?D.o.map((o,i)=>[o,i]).filter(([o])=>nrm(o[0]+' '+o[1]+' '+o[2]).includes(s)).slice(0,8).map(([o,i])=>`<button data-oi="${i}">${esc(o[1])} <span class="mut">${o[0]} · ${esc(o[2])} · ${esc(o[9])}-${o[8]}</span></button>`).join(''):'';
+}
+const focusOutlet=i=>{S.sel=i;S.tab='dash';render();map.flyTo([D.o[i][11],D.o[i][12]],Math.max(map.getZoom(),12),{duration:.8})};
+document.addEventListener('click',e=>{
+  const u=e.target.closest('[data-uf]');if(u){S.uf=u.dataset.uf;vUni();return}
+  const h=e.target.closest('[data-m],[data-reg],button');if(!h)return;const ds=h.dataset;
+  if(ds.m!=null){S.m=+ds.m;return vDash()}
+  if(ds.reg!=null&&h.tagName!=='BUTTON'){S.reg=ds.reg===S.reg?'all':ds.reg;if(S.mode==='geo'&&D.reg.includes(ds.reg)){S.mode='int'}return vDash()}
+  if(ds.l){S.lang=st.lang=ds.l;save();return render()}
+  if(ds.tab){S.tab=ds.tab;return render()}
+  if(ds.mode){S.mode=ds.mode;S.reg='all';return vDash()}
+  if(ds.base){S.base=ds.base;S.note=0;setBase();return vDash()}
+  if(ds.oi!=null){$('find').value='';findList();return focusOutlet(+ds.oi)}
+  if(ds.here!=null){S.fix=+ds.here;S.tab='quiz';newQ();return render()}
+  if(ds.unfix!=null){S.fix=null;newQ();return vQuiz()}
+  if(ds.redo!=null){const w=st.wrong[+ds.redo];S.q=Object.assign({},w.q,{oi:byCode[w.q.oc]??w.q.oi});S.input='';S.done=null;return vQuiz()}
+  if(h.id==='b-next'){newQ();vQuiz();$('ua').focus()}
+  if(h.id==='b-show')submit(true);
+  if(h.id==='b-clr'){st.wrong=[];save();vQuiz()}
+  if(h.id==='b-full')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+});
+document.addEventListener('submit',e=>{e.preventDefault();submit(false)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='ua')S.input=t.value;if(t.id==='find')findList();if(t.id==='q-sm'&&+t.value>0){st.cfg.sm=+t.value;save()}});
+document.addEventListener('change',e=>{const t=e.target,v=t.value;
+  if(t.id==='f-reg'){S.reg=v;vDash()}if(t.id==='f-m'){S.m=+v;vDash()}
+  if(t.dataset.show){S.show[t.dataset.show]=t.checked;paintMap()}
+  if(t.id==='q-ty'){S.type=v;newQ();vQuiz()}if(t.id==='q-src'){st.cfg.src=v;save();newQ();vQuiz()}});
+const tip=$('tip');document.addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-tip]');tip.hidden=!el;if(el){tip.textContent=el.dataset.tip;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+14)+'px'}});
+document.addEventListener('fullscreenchange',()=>map&&setTimeout(()=>map.invalidateSize(),200));
+for(const t of location.hash.slice(1).split('&')){const[k,v]=t.split('=');if(k==='quiz')S.tab='quiz';if(k==='uni'){S.tab='uni';if(v)S.uf=v}if(k==='offline')S.base='offline';if(k==='lang'&&W.ttl)S.lang=v;if(k==='o'&&byCode[v]!=null)S.sel=byCode[v];if(k==='reg')S.reg=v;if(k==='geo')S.mode='geo'}
+newQ();render();if(S.sel!=null)map.setView([D.o[S.sel][11],D.o[S.sel][12]],11);
+}
+</script>
+</body>
+</html>

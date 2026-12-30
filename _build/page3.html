@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巴西加班监控大屏</title>
+<style>/*LEAFLET_CSS*/</style>
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--card:#191919;--card2:#222;--line:#2e2e2e;--ink:#efefef;--mut:#9c9c9c;--acc:#338ced;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--crit:#dc3c3d;--warn:#fbb315}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+@media(min-width:1800px){body{font-size:16px}}
+header,nav,main{padding-inline:clamp(12px,2vw,28px)}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:12px 4px}
+h1{font-size:clamp(22px,2.2vw,28px);font-weight:600;margin:0}
+h2{font-size:15px;font-weight:600;margin:0 0 8px}
+.mut{color:var(--mut);font-size:13px}
+button,select,input{font:inherit;color:var(--ink);min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card2)}
+button{cursor:pointer}button:hover{border-color:var(--mut)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button[aria-pressed=true]{border-color:var(--ink);background:#333}
+button.sm{min-height:26px;padding:0 8px;margin:2px;font-size:13px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+[role=tab]{position:relative;border:0;background:none;border-radius:0;color:var(--mut);flex:none}
+[role=tab][aria-selected=true]{color:var(--ink)}
+[role=tab][aria-selected=true]::after{content:"";position:absolute;inset:auto 0 0;border-bottom:3px solid var(--acc)}
+main{padding-block:12px 30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.kpis b{display:block;font-size:clamp(19px,1.8vw,26px);font-weight:600;line-height:1.2}
+.kpis span{color:var(--mut);font-size:12px}.kpis .off b{color:#555}
+.g2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:12px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px;margin-top:12px}
+@media(max-width:1000px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+.map{height:clamp(420px,calc(100vh - 290px),860px);border-radius:8px;background:#111}
+#qmap{height:260px;border-radius:8px;background:#111;margin:8px 0}
+.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:10px}
+.uflab{background:none;border:0;box-shadow:none;color:#fff;font-weight:600;text-shadow:0 0 3px #000,0 0 3px #000}.uflab::before{display:none}
+.side{max-height:clamp(420px,calc(100vh - 238px),912px);overflow:auto}
+.res{display:grid;gap:4px;margin-top:6px}.res button{text-align:left}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:6px 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.chk{display:inline-flex;gap:5px;align-items:center}.chk input{min-height:0;width:16px;height:16px}
+.kv{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:4px 10px;margin:8px 0;font-size:14px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:12px;color:var(--mut)}
+.al{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.al:hover{background:#202020}.lv{font-size:12px;font-weight:600;white-space:nowrap}.lv2{color:var(--crit)}.lv1{color:var(--warn)}
+.demo{background:#3a2a00;border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:6px 12px;font-weight:600}
+svg text{fill:var(--mut);font-size:12px}svg .ax{stroke:var(--line)}
+svg .hit{fill:transparent;cursor:pointer}svg .hit:hover{fill:rgba(255,255,255,.06)}
+#tip{position:fixed;pointer-events:none;z-index:2000;background:#000;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:pre}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.on td{background:#262626}tr[data-reg],tr[data-dv],tr[data-uf]{cursor:pointer}
+.scroll{overflow:auto;max-height:440px}
+.q{font-size:17px;margin:10px 0 14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.facts div{background:var(--card2);border-radius:8px;padding:8px 10px}.facts span{display:block;color:var(--mut);font-size:12px}
+.big{font-size:34px;font-weight:300;color:var(--acc)}
+ol code,pre{background:var(--card2);padding:1px 5px;border-radius:5px;font:13px Consolas,monospace;overflow-wrap:anywhere}
+pre{padding:10px;white-space:pre-wrap}
+.ok{color:var(--s3);font-weight:600}.no{color:#eb6263;font-weight:600}
+.bar{height:6px;background:var(--card2);border-radius:3px}.bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><h1 id="ttl"></h1><div class="mut" id="sub"></div></div>
+<div class="row"><span id="demo"></span><button data-l="zh">中文</button><button data-l="en">EN</button><button data-l="pt">PT</button><button id="b-full"></button></div></header>
+<nav role="tablist" aria-label="Views"><button role="tab" id="t-dash" data-tab="dash"></button><button role="tab" id="t-uni" data-tab="uni"></button><button role="tab" id="t-quiz" data-tab="quiz"></button><button role="tab" id="t-api" data-tab="api"></button></nav>
+<main>
+<section id="v-dash" role="tabpanel" aria-labelledby="t-dash">
+ <div class="row" id="filt"></div><div class="kpis" id="kpi"></div>
+ <div class="g2"><div class="card"><div class="row" style="margin-bottom:8px"><input id="find" style="flex:1 1 220px"><span id="mbar" class="row"></span></div>
+   <div class="res" id="res"></div><div class="map" id="map"></div><div class="leg" id="leg"></div></div>
+  <aside class="card side" id="panel"></aside></div>
+ <div class="g3" id="charts"></div>
+</section>
+<section id="v-uni" role="tabpanel" aria-labelledby="t-uni" hidden>
+ <p class="mut" id="uhint" style="margin-top:0"></p>
+ <div class="g2"><div class="card"><div class="map" id="umap"></div></div><aside class="card side" id="upanel"></aside></div>
+ <section class="card" style="margin-top:12px" id="utable"></section>
+</section>
+<section id="v-quiz" role="tabpanel" aria-labelledby="t-quiz" hidden>
+ <div class="row" id="qtop" style="margin-bottom:12px"></div>
+ <div class="g2"><section class="card" id="qcard" aria-live="polite"></section><aside class="card"><div id="qwho"></div><div id="qmap"></div><div id="qrule"></div></aside></div>
+ <div class="g3" id="qstats"></div>
+</section>
+<section id="v-api" role="tabpanel" aria-labelledby="t-api" hidden></section>
+</main>
+<div id="tip" hidden></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*LEAFLET_JS*/</script>
+<script>
+{
+/* D.o rows: 0 code,1 name,2 short,3 parent,4 type(0 网点 1 中心 2 代理区 3 总部),5 self-run,6 DC,7 hub,8 UF,9 city,10 region,11 lat,12 lon,13 address,14 hours,15 function,16 hubs,17 DCs,18 opened,19 local-union idx,20 RM,21 finance center */
+const $=i=>document.getElementById(i),D=JSON.parse($('data').textContent),KEY='he-board-v4';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+st.cfg=Object.assign({src:'cct',sm:1621,url:'',every:0},st.cfg);st.stats??={};st.wrong??=[];st.streak??=0;st.fx??={};
+const S={lang:st.lang||'zh',tab:'dash',uf:'SP',mode:'int',reg:'all',dim:'kind',dv:'all',color:'kind',sel:null,base:'online',note:0,show:{tc:1,dc:1,own:1,fr:1,adm:0},type:'all',q:null,input:'',done:null,msg:''};
+const W={
+ttl:['巴西加班监控大屏','Brazil overtime monitor','Painel de horas extras'],
+sub:['网点、区域、工会规则取自实际数据；加班费按内部区域统计；在职人数、票量、违规次数通过「数据接口」按网点 + 月份接入。','Outlets, regions and union rules come from company data; overtime cost is by internal region; headcount, volume and violations plug in by outlet + month under Data.','Unidades, regionais e regras sindicais vêm dos dados da empresa; HE por regional; efetivo, volume e violações entram por unidade + mês em Dados.'],
+dash:['大屏总览','Board','Painel'],uni:['工会地图','Union map','Mapa sindical'],quiz:['练习','Practice','Treino'],api:['数据接口','Data','Dados'],full:['全屏','Full screen','Tela cheia'],
+view:['视角','View','Visão'],int:['内部区域','Regions','Regionais'],geo:['地理位置','Geography','Geografia'],scope:['范围','Scope','Recorte'],all:['全部','All','Todos'],month:['月份','Month','Mês'],dim:['维度','Dimension','Dimensão'],color:['地图着色','Map colour','Cor do mapa'],
+D:{kind:['网点类型','Outlet type','Tipo'],mode:['经营模式','Ownership','Gestão'],func:['功能类型','Function','Função'],age:['网龄','Outlet age','Idade'],rm:['片区 RM','Area (RM)','Área (RM)'],fin:['财务中心','Finance center','Centro financeiro']},
+self:['自营','Company','Própria'],fran:['加盟','Franchise','Franquia'],a1:['不到 3 个月','Under 3 months','Menos de 3 meses'],a2:['3–12 个月','3–12 months','3–12 meses'],a3:['1 年以上','Over 1 year','Mais de 1 ano'],
+kHe:['加班费 · {0}','Overtime · {0}','HE · {0}'],kMom:['环比','vs previous month','vs mês anterior'],kYtd:['年内累计至 {0}','Year to {0}','Acumulado até {0}'],kOut:['网点（不含片区）','Outlets','Unidades'],
+M:{hc:['在职人数','Headcount','Efetivo'],vol:['票量','Parcels','Volume'],heH:['加班小时','Overtime hours','Horas extras'],heV:['加班费（网点）','Overtime cost (outlet)','Custo HE (unidade)'],v2h:['超 2 小时次数','Over-2h days','Dias acima de 2h'],v11:['未满 11 小时次数','Under-11h rests','Interjornadas < 11h'],vin:['吃饭不足次数','Short meal breaks','Intervalos curtos']},
+R:{hpp:['人均加班小时','OT hours per head','HE por pessoa'],cpk:['每千票加班费','OT cost per 1,000 parcels','HE por mil volumes'],ppp:['人均票量（人效）','Parcels per head','Volume por pessoa'],vio:['违规次数','Violations','Violações']},
+pending:['待接入','Not connected','Aguardando'],demoOn:['演示数据（随机生成，不是真实数据）','DEMO DATA (random, not real)','DADOS DE DEMONSTRAÇÃO (aleatórios)'],
+geoNote:['加班费只按内部区域统计，地理视角下图表显示全公司合计；地图和网点表按州筛选。','Overtime cost exists only by region, so charts show the company total here.','O custo de HE só existe por regional; aqui os gráficos mostram o total.'],
+cTrend:['月度加班费','Overtime cost by month','HE por mês'],cMix:['月度构成','Mix by month','Composição por mês'],cReg:['各区域对比 · {0}','Regions · {0}','Regionais · {0}'],cOut:['网点分布 · 按{0}','Outlets by {0}','Unidades por {0}'],cVer:['工资项明细 · {0}','Pay items · {0}','Verbas · {0}'],cAl:['异常提醒 · {0}','Alerts · {0}','Alertas · {0}'],cTop:['网点排行 · {0}','Outlet ranking · {0}','Ranking de unidades · {0}'],
+noAl:['本月没有触发异常规则。','No alerts this month.','Sem alertas neste mês.'],aSpike:['加班费环比 +{0}%','Overtime +{0}% vs prev.','HE +{0}% vs anterior'],aMix:['{0}占比 {1}%，平时 {2}%','{0} share {1}%, usually {2}%','{0}: {1}% (normal {2}%)'],aHpp:['人均加班 {0} 小时，超过 {1} 小时','{0} OT hours per head, above {1}','{0} h por pessoa, acima de {1}'],aCpk:['每千票加班费 {0}，同类中位数 {1}','Cost per 1,000 parcels {0}, peers {1}','HE por mil {0}, pares {1}'],aVio:['违规 {0} 次：超 2 小时 {1}、未满 11 小时 {2}、吃饭不足 {3}','{0} violations: over 2h {1}, under 11h {2}, meal {3}','{0} violações: >2h {1}, <11h {2}, intervalo {3}'],bmNote:['（5 月/11 月是多州工时银行结算月，属正常波动，需核对）',' (May/Nov hour-bank settlement month; usually expected, check)',' (mês de acerto do banco em maio/nov; conferir)'],lv2:['● 严重','● Critical','● Crítico'],lv1:['▲ 关注','▲ Watch','▲ Atenção'],
+tbl:['表格','Table','Tabela'],code:['代码','Code','Código'],item:['项目','Item','Verba'],grp:['分组','Group','Grupo'],prev:['上月','Prev.','Anterior'],chg:['变化','Change','Variação'],ytd:['累计','YTD','Acum.'],tot:['合计','Total','Total'],
+G:[['DSR 休息日补偿','DSR reflex','DSR'],['加班费','Overtime','Hora extra'],['隔日休息不足','Interjornada','Interjornada'],['工时银行结算','Hour bank','Banco de horas'],['待命费','On-call','Sobreaviso']],
+K:{tc:['转运中心','Transfer hub','Centro de transferência'],dc:['集散点','Distribution point','Ponto de distribuição'],own:['自营网点','Company outlet','Unidade própria'],fr:['加盟网点','Franchise outlet','Franqueada'],adm:['片区/代理区','Area office','Escritório regional']},
+MAC:{N:['北部','North','Norte'],NE:['东北部','Northeast','Nordeste'],CO:['中西部','Center-West','Centro-Oeste'],SE:['东南部','Southeast','Sudeste'],S:['南部','South','Sul']},
+hq:['总部/其他','HQ/other','Matriz/outros'],on:['在线地图','Online map','Mapa online'],off:['离线地图','Offline map','Mapa offline'],fail:['在线地图加载失败，已切换到离线地图。','Online tiles failed; switched to offline.','Mapa online falhou; usando offline.'],
+find:['搜索网点编号、名称或简称','Search code, name or short name','Buscar código, nome ou sigla'],hint:['点击地图上的点或搜索网点。','Click a dot or search an outlet.','Clique num ponto ou busque.'],
+dReg:['所属区域','Region','Regional'],dPar:['所属网点','Parent','Superior'],dRm:['片区 / 财务中心','Area / finance','Área / financeiro'],dCity:['城市','City','Cidade'],dAddr:['地址','Address','Endereço'],dLL:['纬度, 经度','Lat, lon','Lat, lon'],dHrs:['营业时间','Hours','Horário'],dOpen:['开网时间','Opened','Abertura'],dTc:['交货转运中心','Hands over to hub','Entrega no centro'],dDc:['交货集散点','Hands over to DC','Entrega no ponto'],dUn:['当地工会','Local unions','Sindicatos locais'],dHe:['所属区域加班费 · {0}','Region overtime · {0}','HE da regional · {0}'],dFx:['网点数据 · {0}','Outlet data · {0}','Dados da unidade · {0}'],here:['用这个网点出题','Practice here','Treinar aqui'],onMap:['在大屏地图上查看','Show on board map','Ver no mapa'],
+oper:['操作 OPERAÇÃO','Operations','Operação'],office:['行政 OFFICE','Office','Office'],unions:['工会','Union','Sindicato'],he:['一般加班','Regular OT','HE comum'],hed:['周日/节假日','Sunday/holiday','Domingo/feriado'],not:['夜班补贴','Night premium','Adicional noturno'],bh:['工时银行','Hour bank','Banco de horas'],bm:['结算月','Settlement','Acerto'],ar:['加班餐补','OT meal allowance','Auxílio refeição'],punch:['打卡次数','Punches','Registros'],orig:['CCT 原文（葡语）','CCT text (Portuguese)','Texto da CCT'],
+uHint:['地图可缩放拖动，点击州查看工会规则。蓝灰色的州有特殊规则（加班分档、高于 50%、夜班高于 20%、工时银行对半或加班餐补）。','Zoom and drag; click a state for its union rules. Blue-grey states have special rules.','Zoom e arraste; clique num estado. Estados azul-acinzentados têm regras especiais.'],uHubs:['该州转运中心和集散点','Hubs and DCs in this state','Centros e pontos no estado'],uAll:['各州规则一览','All states','Resumo por estado'],
+bhNone:['不适用，加班当月发','Not used: paid in the month','Não se aplica: pago no mês'],bhEvery:['每 {0} 个月结算','Settled every {0} months','Acerto a cada {0} meses'],bhNeed:['CCT 未规定，需单独签协议','Not in CCT; needs an agreement','Não previsto; exige acordo'],bhAct:['集体协议，{0} 个月','Collective agreement, {0} months','Acordo coletivo, {0} meses'],bhSplit:['；一半进银行、一半当月发','; half banked, half paid','; 50% banco, 50% folha'],bhLim:['；上限 150 小时','; capped at 150 h','; limite de 150 h'],
+flat:['{0}%','{0}%','{0}%'],mon:['每月前 {0} 小时 {1}%，超出 {2}%','First {0} h a month {1}%, then {2}%','{1}% até {0} h/mês; acima {2}%'],day:['每天前 {0} 小时 {1}%，之后 {2}%','First {0} h a day {1}%, then {2}%','{1}% nas {0} primeiras h do dia; depois {2}%'],arD:['当天加班超过 {0} 小时，发 R$ {1}','Over {0} h of OT in a day pays R$ {1}','Mais de {0} h extras no dia: R$ {1}'],
+type:['题型','Type','Tipo'],rand:['全部随机','All, random','Todas'],src:['比例来源','Rates','Percentuais'],cct:['工会规则','Union rules','Regra sindical'],law:['法定最低','Legal minimum','Mínimo legal'],sm:['最低工资 R$','Minimum wage R$','Salário mínimo R$'],
+your:['你的答案（R$）','Your answer (R$)','Sua resposta (R$)'],submit:['提交','Submit','Responder'],show:['看解析','Show solution','Ver resolução'],next:['下一题','Next','Próxima'],nan:['请输入数字，例如 123,45','Enter a number, e.g. 123.45','Digite um número, ex. 123,45'],
+right:['正确','Correct','Correto'],close:['接近（四舍五入误差内）','Close (rounding)','Quase (arredondamento)'],wrong:['不对','Not right','Incorreto'],ans:['正确答案','Correct answer','Resposta correta'],steps:['计算步骤','Steps','Passos'],
+tol:['判分容差：±R$ 0,05 或 ±0,5%（取较大者）。','Tolerance: ±R$ 0.05 or ±0.5%, whichever is larger.','Tolerância: ±R$ 0,05 ou ±0,5% (o maior).'],lawMode:['当前按法定最低标准出题：加班 50%、周日节假日 100%、夜班 20%。','Using legal minimums: 50%, Sunday/holiday 100%, night 20%.','Usando mínimos legais: 50%, domingo/feriado 100%, noturno 20%.'],
+where:['这个人在哪','Where this person works','Onde trabalha'],answered:['已答','Answered','Respondidas'],acc:['正确率','Accuracy','Acertos'],streak:['连对','Streak','Sequência'],mist:['错题本（最近 10 道）','Mistakes (last 10)','Erros (últimos 10)'],none:['还没有错题。','No mistakes yet.','Nenhum erro.'],redo:['重做','Redo','Refazer'],clear:['清空','Clear','Limpar'],you:['你答','You','Você'],lv:['难度','Level','Nível'],
+note:['仅供学习。工会规则取自 REGRAS DE PONTO POR SINDICATO 表，实际以最新 CCT 为准；2026 年最低工资 R$ 1.621，2027-01-01 起 R$ 1.743。','For study only. Union rules from the REGRAS DE PONTO POR SINDICATO sheet; the latest CCT prevails. Minimum wage R$ 1,621 (2026), R$ 1,743 from 2027-01-01.','Apenas estudo. Regras da planilha REGRAS DE PONTO POR SINDICATO; vale a CCT vigente. Mínimo R$ 1.621 (2026), R$ 1.743 a partir de 01/01/2027.'],
+apiT:['网点 + 月份数据接口','Outlet + month data','Dados por unidade + mês'],apiTxt:['每行一个网点一个月。表头可用中文、英文或葡语（见下表），数字可用 1.234,56 或 1234.56。导入后自动按网点编号对上网点表，计算人均加班、人效和违规异常。','One row per outlet per month. Headers may be Chinese, English or Portuguese (below); numbers as 1.234,56 or 1234.56. Rows join the outlet table by code and drive per-head, efficiency and violation alerts.','Uma linha por unidade e mês. Cabeçalhos em chinês, inglês ou português; números 1.234,56 ou 1234.56. As linhas cruzam com a tabela de unidades pelo código.'],
+fld:['字段','Field','Campo'],alias:['可用表头','Accepted headers','Cabeçalhos aceitos'],req:['必填','Required','Obrigatório'],imp:['导入 Excel / CSV / JSON','Import Excel / CSV / JSON','Importar Excel / CSV / JSON'],tpl:['下载 CSV 模板','Download CSV template','Baixar modelo CSV'],url:['接口地址（返回 JSON 数组或 CSV）','Endpoint URL (JSON array or CSV)','URL do endpoint (JSON ou CSV)'],every:['自动刷新','Auto refresh','Atualizar'],never:['不刷新','Off','Desligado'],pull:['立即拉取','Fetch now','Buscar agora'],demo:['加载演示数据','Load demo data','Carregar demonstração'],wipe:['清除已导入数据','Clear imported data','Limpar dados'],
+loaded:['已载入 {0} 行，{1} 个月，对上网点 {2} 个，未对上编号 {3} 个','{0} rows, {1} months, {2} outlets matched, {3} codes unmatched','{0} linhas, {1} meses, {2} unidades, {3} códigos sem par'],rules:['异常规则（阈值）','Alert rules (thresholds)','Regras de alerta'],
+rulesTxt:['环比暴涨：比上月高 50% 以上且多出 R$ 10 万以上（翻倍为严重）\n结构异常：某类加班占比比前 3 个月平均偏离 12 个百分点以上\n人均超上限：人均加班小时 > 44（约每天 2 小时，CLT art. 59），> 60 为严重\n人效偏离：每千票加班费 > 同类网点中位数的 2 倍（3 倍为严重）\n违规次数：超 2 小时 + 未满 11 小时 + 吃饭不足 > 0（≥ 人数的 10% 为严重）','Spike: >50% and >R$100k over previous month (double = critical)\nMix: a type\'s share moves >12 points from its 3-month average\nPer head: >44 OT hours (about 2 h a day, CLT art. 59); >60 critical\nEfficiency: cost per 1,000 parcels >2× peer median (3× critical)\nViolations: any over-2h, under-11h or short-break events (≥10% of headcount critical)','Pico: >50% e >R$100 mil vs mês anterior (dobro = crítico)\nComposição: participação desvia >12 p.p. da média de 3 meses\nPor pessoa: >44 h extras (≈2 h/dia, CLT art. 59); >60 crítico\nEficiência: HE por mil volumes >2× a mediana dos pares (3× crítico)\nViolações: qualquer evento >2h, <11h ou intervalo curto (≥10% do efetivo = crítico)'],
+N:{hora:['时薪（含津贴）','Hourly rate','Valor hora'],he50:['一般加班','Regular OT','HE comum'],he100:['周日/节假日加班','Sunday/holiday OT','HE domingo/feriado'],bank:['工时银行到期结算','Hour-bank payout','Acerto do banco'],split:['工时银行对半规则','Half-bank rule','Banco 50/50'],inter:['Interjornada 少休','Interjornada','Interjornada'],intra:['吃饭时间不足','Short meal break','Intrajornada'],ar:['加班餐补','OT meal allowance','Auxílio refeição'],dsr:['DSR 反射','DSR reflex','Reflexo no DSR'],night:['夜间加班','Night OT','HE noturna'],combo:['综合题','Combined','Combinada']},
+P:{hora:['计算该员工的时薪。津贴要并入计算基数。','Work out the hourly rate. Premiums go into the base.','Calcule o valor hora. Os adicionais integram a base.'],
+he50:['计算当月一般加班费（工会规则：{he}）。','Work out regular overtime this month (union rule: {he}).','Calcule as HE comuns do mês (regra: {he}).'],
+he100:['员工在周日或节假日上班且没有补休，计算这部分加班费（{hed}）。','Sunday or holiday work with no day off in lieu. Work out the pay ({hed}).','Trabalho em domingo ou feriado sem folga. Calcule o valor ({hed}).'],
+bank:['行政岗，加班进工时银行。结算月仍有正余额，按 {r} 结算，计算金额。','Office role; the positive balance at settlement is paid at {r}. Work out the payout.','Cargo administrativo; o saldo positivo no acerto é pago a {r}. Calcule.'],
+split:['行政岗。CCT 规定每天加班一半进工时银行、一半当月发（{r}），计算本月应发。','Office role. Half of daily OT is banked, half paid ({r}). Work out this month\'s pay.','Cargo administrativo. 50% das HE vão ao banco e 50% à folha ({r}). Calcule a folha.'],
+inter:['两个班之间没休够 11 小时，计算少休部分应付金额（按 {r}）。','Less than 11 h rest between shifts. Work out the pay owed (at {r}).','Menos de 11 h entre jornadas. Calcule as horas suprimidas (a {r}).'],
+intra:['工作超过 6 小时、吃饭不足 1 小时，计算少休部分（按 {r}，补偿性，不计入 DSR）。','Over 6 h worked with under 1 h break. Work out the pay (at {r}; indemnity, no DSR).','Mais de 6 h com intervalo menor que 1 h. Calcule (a {r}; indenizatória, sem DSR).'],
+ar:['CCT 规定：{ar}。按本月每天加班时长，计算餐补合计。','The CCT says: {ar}. From each day\'s OT, work out the total.','A CCT prevê: {ar}. Com as HE de cada dia, calcule o total.'],
+dsr:['已知当月加班类合计，计算 DSR 反射。','Given the month\'s OT total, work out the DSR reflex.','Dado o total de HE do mês, calcule o reflexo no DSR.'],
+night:['员工在 22:00–05:00 内加班。夜班补贴 {not} 与加班 {r} 叠加，夜间 1 小时按 52 分 30 秒。','Overtime within 22:00–05:00. Night premium {not} stacks with OT {r}; a night hour is 52 min 30 s.','HE entre 22:00 e 05:00. Noturno de {not} somado à HE de {r}; hora noturna de 52min30s.'],
+combo:['计算当月合计：一般加班（{he}）+ 周日节假日（{hed}）+ interjornada + 吃饭不足 + DSR。Interjornada 计入 DSR，吃饭不足不计入。','Month total: regular OT ({he}) + Sunday/holiday ({hed}) + interjornada + meal break + DSR. Interjornada counts in DSR; the meal break does not.','Total do mês: HE comum ({he}) + domingo/feriado ({hed}) + interjornada + intrajornada + DSR. A interjornada reflete no DSR; a intrajornada não.']},
+F:{sal:['月薪','Salary','Salário'],div:['除数','Divisor','Divisor'],ad:['津贴','Premium','Adicional'],adN:['无','None','Nenhum'],peri:['危险津贴 30%（基本工资）','Hazard 30% (base salary)','Periculosidade 30% (salário)'],ins:['有害津贴 {0}%（最低工资）','Unhealthy {0}% (minimum wage)','Insalubridade {0}% (mínimo)'],sm:['最低工资','Minimum wage','Salário mínimo'],h:['加班小时','OT hours','Horas extras'],days:['每天加班','OT per day','HE por dia'],h2:['周日/节假日小时','Sunday/holiday hours','Horas domingo/feriado'],bh:['工时银行余额','Bank balance','Saldo do banco'],end:['第 1 天下班','Day 1 out','Saída dia 1'],start:['第 2 天上班','Day 2 in','Entrada dia 2'],month:['月份','Month','Mês'],amt:['当月加班类合计','Month OT total','Total de HE'],du:['工作日（含周六）','Working days (incl. Sat)','Dias úteis (c/ sábado)'],df:['周日 + 节假日','Sundays + holidays','Domingos + feriados'],from:['夜间加班开始','Night OT start','Início'],to:['夜间加班结束','Night OT end','Fim'],work:['当天工作时长','Hours worked','Jornada'],pause:['实际吃饭休息','Actual break','Intervalo'],bm:['结算月','Settlement','Acerto']},
+T:{rule:['适用规则','Rule','Regra'],base:['计算基数','Base','Base'],hora:['时薪 = 基数 ÷ 除数','Rate = base ÷ divisor','Valor hora = base ÷ divisor'],he50:['一般加班费','Regular OT','HE comum'],tier:['档内 / 超档小时','In tier / above','Na faixa / acima'],he100:['周日/节假日加班费','Sunday/holiday OT','HE domingo/feriado'],bank:['工时银行结算','Bank payout','Pagamento do banco'],half:['一半进银行、一半当月发','Half banked, half paid','50% banco, 50% folha'],paid:['本月应发','Paid this month','Pago no mês'],rest:['实际休息','Actual rest','Descanso'],short:['少休 = 11h − 实际休息','Short = 11h − rest','Suprimido = 11h − descanso'],inter:['Interjornada 补偿','Interjornada pay','Interjornada'],ishort:['少休 = 60 − 实际休息','Missing = 60 − break','Suprimido = 60 − intervalo'],intra:['吃饭不足补偿','Meal-break pay','Intrajornada'],arDays:['符合条件的天数','Qualifying days','Dias com direito'],ar:['餐补合计','Allowance total','Total'],days:['工作日 / 周日节假日','Working days / Sundays+holidays','Dias úteis / domingos+feriados'],dsrBase:['DSR 基数','DSR base','Base do DSR'],dsr:['DSR = 基数 ÷ 工作日 × 周日节假日','DSR = base ÷ working days × Sundays','DSR = base ÷ dias úteis × domingos'],nh:['夜间小时 = 分钟 ÷ 52,5','Night hours = min ÷ 52.5','Horas noturnas = min ÷ 52,5'],night:['夜间加班费','Night OT','HE noturna'],total:['合计','Total','Total']}};
+const LI=()=>({zh:0,en:1,pt:2})[S.lang],LOC=()=>['zh-CN','en-US','pt-BR'][LI()];
+const pickL=a=>a[LI()],tr=(a,...v)=>{const s=pickL(Array.isArray(a)?a:W[a]),o=typeof v[0]==='object'?v[0]:v;return s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??'')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fn=(n,d=2)=>n.toLocaleString('pt-BR',{maximumFractionDigits:d}),fm=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),f4=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4});
+const fmS=n=>'R$ '+(Math.abs(n)>=1e6?fn(n/1e6,1)+' mi':fn(n/1e3,0)+' mil'),pc=r=>fn(r*100)+'%',mu=r=>fn(1+r);
+const hm=m=>{m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],sum=a=>a.reduce((x,y)=>x+(+y||0),0),med=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]||0};
+const nrm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+const COL=['var(--s1)','var(--s2)','var(--s3)','var(--s4)'],HEX={tc:'#338ced',dc:'#e76624',own:'#00a888',fr:'#00a888',adm:'#9c9c9c'},RAMP=['#1757ac','#2370cd','#338ced','#6aabf1','#b6d5f8'];
+const MACRO={N:'AC AM AP PA RO RR TO',NE:'AL BA CE MA PB PE PI RN SE',CO:'DF GO MS MT',SE:'ES MG RJ SP',S:'PR RS SC'},MAC={};for(const[k,v]of Object.entries(MACRO))for(const u of v.split(' '))MAC[u]=k;
+const byName={},byCode={};D.o.forEach((o,i)=>{byName[o[1]]=i;byCode[o[0]]=i});
+const kind=o=>o[7]?'tc':o[6]?'dc':o[4]>1||(o[4]===1&&!o[5])?'adm':o[5]?'own':'fr';
+const regName=r=>r?(S.lang==='zh'?`${r} ${D.regZh[r]}`:r):tr('hq');
+const dimV=(o,d=S.dim)=>{if(d==='kind')return kind(o);if(d==='mode')return o[5]?'self':'fran';if(d==='age'){const a=(Date.now()-new Date(o[18]))/864e5;return a<90?'a1':a<365?'a2':'a3'}return(d==='func'?o[15]:d==='rm'?o[20]:o[21])||'–'};
+const dimL=(v,d=S.dim)=>d==='kind'?pickL(W.K[v]):W[v]?tr(v):v;
+const inScope=o=>(S.reg==='all'||(S.mode==='int'?o[10]===S.reg:MAC[o[8]]===S.reg||o[8]===S.reg))&&(S.dv==='all'||dimV(o)===S.dv);
+
+/* ---------- months & data ---------- */
+let MON=[];const ci=k=>k.startsWith('2026-')&&+k.slice(5)<=11?+k.slice(5)-1:-1;
+const setMonths=()=>{MON=[...new Set([...[...Array(11)].map((_,i)=>'2026-'+String(i+1).padStart(2,'0')),...Object.keys(st.fx)])].sort();S.m=Math.min(S.m??MON.length-1,MON.length-1)};
+const mname=(m,short)=>{const[y,mm]=MON[m].split('-');return new Date(+y,mm-1,1).toLocaleDateString(LOC(),short?{month:'short'}:{month:'long',year:'numeric'})};
+const Z=[0,0,0,0,0],heOf=m=>{const c=ci(MON[m]);if(c<0)return Z;return S.mode==='int'&&S.reg!=='all'?D.cube[S.reg][c]:[0,1,2,3,4].map(g=>sum(D.reg.map(r=>D.cube[r][c][g])))};
+const he4=m=>sum(heOf(m).slice(0,4));
+const fxOf=(m,f)=>{const t=st.fx[MON[m]]||{},o={hc:0,vol:0,heH:0,heV:0,v2h:0,v11:0,vin:0,n:0};for(const[c,r]of Object.entries(t)){const i=byCode[c];if(i==null||!(f?f(D.o[i]):inScope(D.o[i])))continue;o.n++;for(const k in r)o[k]+=+r[k]||0}return o};
+const ratios=o=>{const g=k=>+o[k]||0;return{hpp:g('hc')?g('heH')/g('hc'):null,cpk:g('vol')?g('heV')/g('vol')*1e3:null,ppp:g('hc')?g('vol')/g('hc'):null,vio:o.n?g('v2h')+g('v11')+g('vin'):null}};
+const rFmt={hpp:v=>fn(v,1)+' h',cpk:v=>fm(v),ppp:v=>fn(v,0),vio:v=>fn(v,0)};
+
+/* ---------- alerts ---------- */
+function alerts(){
+  const A=[],m=S.m,c=ci(MON[m]);
+  if(c>0)for(const r of D.reg){if(S.mode==='int'&&S.reg!=='all'&&S.reg!==r)continue;const v=D.cube[r],a=sum(v[c].slice(0,4)),p=sum(v[c-1].slice(0,4));
+    if(p&&a/p>1.5&&a-p>1e5)A.push({lv:a/p>=2?2:1,w:regName(r),t:tr('aSpike',fn((a/p-1)*100,0)),reg:r,s:a/p});
+    if(c>=3)for(let k=0;k<4;k++){const sh=x=>sum(x.slice(0,4))?x[k]/sum(x.slice(0,4)):0,base=(sh(v[c-1])+sh(v[c-2])+sh(v[c-3]))/3,now=sh(v[c]);
+      const set=k===3&&(c===4||c===10);if(Math.abs(now-base)>.12)A.push({lv:!set&&Math.abs(now-base)>.2?2:1,w:regName(r),t:tr('aMix',pickL(W.G[k]),fn(now*100,0),fn(base*100,0))+(set?tr('bmNote'):''),reg:r,s:Math.abs(now-base)*(set?1:3)})}}
+  const t=st.fx[MON[m]]||{},peer={};
+  for(const[cd,x]of Object.entries(t)){const i=byCode[cd];if(i!=null&&x.vol)(peer[kind(D.o[i])+D.o[i][15]]??=[]).push(x.heV/x.vol*1e3)}
+  for(const[cd,x]of Object.entries(t)){const i=byCode[cd];if(i==null||!inScope(D.o[i]))continue;const o=D.o[i],w=o[1],hpp=x.hc?x.heH/x.hc:0,cpk=x.vol?x.heV/x.vol*1e3:0,pm=med(peer[kind(o)+o[15]]||[]),vio=(+x.v2h||0)+(+x.v11||0)+(+x.vin||0);
+    if(hpp>44)A.push({lv:hpp>60?2:1,w,t:tr('aHpp',fn(hpp,1),44),oi:i,s:hpp/44});
+    if(pm&&cpk>2*pm)A.push({lv:cpk>3*pm?2:1,w,t:tr('aCpk',fm(cpk),fm(pm)),oi:i,s:cpk/pm});
+    if(vio)A.push({lv:x.hc&&vio>=x.hc*.1?2:1,w,t:tr('aVio',vio,x.v2h||0,x.v11||0,x.vin||0),oi:i,s:1+vio/(x.hc||1)})}
+  return A.sort((a,b)=>b.lv-a.lv||b.s-a.s);
+}
+const alertList=(A,n=40)=>A.length?A.slice(0,n).map(a=>`<div class="al"${a.oi!=null?` data-oi="${a.oi}"`:` data-reg="${a.reg}"`}><span class="lv lv${a.lv}">${tr('lv'+a.lv)}</span><span><b>${esc(a.w)}</b> · ${esc(a.t)}</span></div>`).join('')+(A.length>n?`<p class="mut">+${A.length-n}</p>`:''):`<p class="mut">${tr('noAl')}</p>`;
+
+/* ---------- charts ---------- */
+const tipA=s=>` data-tip="${esc(s)}"`,months=()=>MON.map((_,m)=>m);
+function axis(w,h,l,b,mx,y){let s='';for(let i=0;i<=4;i++){const n=mx/4*i;s+=`<line class="ax" x1="${l}" x2="${w-6}" y1="${y(n)}" y2="${y(n)}"/><text x="${l-6}" y="${y(n)+4}" text-anchor="end">${fmS(n).slice(3)}</text>`}return s}
+function lineChart(){
+  const v=months().map(he4),w=600,h=210,l=58,b=24,n=v.length,mx=Math.max(...v)*1.1||1,x=m=>l+(w-l-14)/(n-1||1)*m,y=q=>h-b-(h-b-10)*q/mx;
+  let s=axis(w,h,l,b,mx,y)+`<path d="M${v.map((q,m)=>x(m)+','+y(q)).join('L')}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+  v.forEach((q,m)=>{s+=`<circle cx="${x(m)}" cy="${y(q)}" r="${m===S.m?6:4}" fill="${m===S.m?'var(--ink)':'var(--s1)'}" stroke="var(--card)" stroke-width="2"/><text x="${x(m)}" y="${h-6}" text-anchor="middle">${mname(m,1)}</text><rect class="hit" data-m="${m}" x="${x(m)-(w-l)/n/2}" y="0" width="${(w-l)/n}" height="${h-b}"${tipA(`${mname(m)}\n${fm(q)}${m&&v[m-1]?`\n${tr('kMom')}: ${fn((q/v[m-1]-1)*100,1)}%`:''}`)}/>`});
+  return`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${tr('cTrend')}">${s}</svg>`;
+}
+function mixChart(){
+  const v=months().map(m=>heOf(m).slice(0,4)),w=600,h=210,l=58,b=24,mx=Math.max(...v.map(sum))*1.1||1,bw=(w-l-10)/v.length,y=q=>(h-b-10)*q/mx;
+  let s=axis(w,h,l,b,mx,q=>h-b-y(q));
+  v.forEach((g,m)=>{let top=h-b;const x=l+bw*m+bw*.2;g.forEach((q,k)=>{top-=y(q);s+=`<rect x="${x}" y="${top+2}" width="${bw*.6}" height="${Math.max(0,y(q)-2)}" rx="2" fill="${COL[k]}"/>`});
+    s+=`<text x="${x+bw*.3}" y="${h-6}" text-anchor="middle"${m===S.m?' style="fill:var(--ink);font-weight:600"':''}>${mname(m,1)}</text><rect class="hit" data-m="${m}" x="${l+bw*m}" y="0" width="${bw}" height="${h-b}"${tipA(mname(m)+'\n'+g.map((q,k)=>`${pickL(W.G[k])}: ${fm(q)}`).join('\n'))}/>`});
+  return`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${tr('cMix')}">${s}</svg>`;
+}
+function regChart(){
+  const c=ci(MON[S.m]);if(c<0)return'';const rows=D.reg.map(r=>({r,g:D.cube[r][c].slice(0,4)})).sort((a,b)=>sum(b.g)-sum(a.g)),w=600,rh=24,l=110,sc=(w-l-80)/(sum(rows[0].g)||1);
+  let s='';rows.forEach((o,i)=>{const yy=i*rh+4,on=S.mode==='int'&&S.reg===o.r;let x=l;
+    s+=`<text x="${l-8}" y="${yy+13}" text-anchor="end"${on?' style="fill:var(--ink);font-weight:600"':''}>${esc(regName(o.r))}</text>`;
+    o.g.forEach((q,k)=>{s+=`<rect x="${x}" y="${yy}" width="${Math.max(0,q*sc-2)}" height="16" rx="2" fill="${COL[k]}"/>`;x+=q*sc});
+    s+=`<text x="${x+6}" y="${yy+13}">${fmS(sum(o.g))}</text><rect class="hit" data-reg="${o.r}" x="0" y="${yy-3}" width="${w}" height="${rh}"${tipA(regName(o.r)+'\n'+o.g.map((q,k)=>`${pickL(W.G[k])}: ${fm(q)}`).join('\n'))}/>`});
+  return`<svg viewBox="0 0 ${w} ${rows.length*rh+8}" role="img" aria-label="${tr('cReg',mname(S.m))}">${s}</svg>`;
+}
+const legend=()=>`<div class="leg">${W.G.slice(0,4).map((g,k)=>`<span><i style="background:${COL[k]}"></i>${pickL(g)}</span>`).join('')}</div>`;
+const table=(head,rows,t=1)=>`<div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i>=t?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+function outTable(){
+  const ks=['tc','dc','own','fr'],c={},sel=S.dv;S.dv='all';
+  for(const o of D.o){if(kind(o)==='adm'||!inScope(o))continue;const g=dimV(o);(c[g]??={})[kind(o)]=(c[g][kind(o)]||0)+1}S.dv=sel;
+  return table([pickL(W.D[S.dim]),...ks.map(k=>pickL(W.K[k])),tr('tot')],Object.keys(c).sort((a,b)=>sum(Object.values(c[b]))-sum(Object.values(c[a]))).map(g=>`<tr data-dv="${esc(g)}" class="${S.dv===g?'on':''}"><td>${esc(dimL(g))}</td>${ks.map(k=>`<td class="n">${c[g][k]||0}</td>`).join('')}<td class="n"><b>${sum(Object.values(c[g]))}</b></td></tr>`));
+}
+function verTable(){
+  const c=ci(MON[S.m]),one=S.mode==='int'&&S.reg!=='all',val=(v,m)=>m<0?0:one?v[S.reg][m]:sum(D.reg.map(r=>v[r][m]));if(c<0)return'';
+  const rows=D.ver.map(([k,d,g,v])=>({k,d,g,a:val(v,c),p:val(v,c-1),y:sum([...Array(c+1)].map((_,m)=>val(v,m)))})).filter(r=>r.a||r.p).sort((a,b)=>b.a-a.a);
+  return table([tr('code'),tr('item'),tr('grp'),mname(S.m,1),tr('prev'),tr('chg'),tr('ytd')],rows.map(r=>`<tr><td>${r.k}</td><td>${esc(r.d)}</td><td>${esc(pickL(W.G[r.g]))}</td><td class="n">${fm(r.a)}</td><td class="n">${fm(r.p)}</td><td class="n">${fm(r.a-r.p)}</td><td class="n">${fm(r.y)}</td></tr>`),3);
+}
+function topTable(){
+  const t=st.fx[MON[S.m]]||{},rows=Object.entries(t).map(([c,x])=>[byCode[c],x]).filter(([i])=>i!=null&&inScope(D.o[i])).map(([i,x])=>[i,x,ratios(Object.assign({n:1},x))]).sort((a,b)=>(b[2].hpp||0)-(a[2].hpp||0)).slice(0,30);
+  return table(['',tr(W.M.hc),tr(W.R.hpp),tr(W.R.cpk),tr(W.R.ppp),tr(W.R.vio)],rows.map(([i,x,r])=>`<tr data-oi2="${i}" style="cursor:pointer"><td>${esc(D.o[i][1])}</td><td class="n">${fn(+x.hc||0,0)}</td>${['hpp','cpk','ppp','vio'].map(k=>`<td class="n">${r[k]==null?'–':rFmt[k](r[k])}</td>`).join('')}</tr>`));
+}
+
+/* ---------- board ---------- */
+function vDash(){
+  const opts=S.mode==='int'?[['all',tr('all')],...D.reg.map(r=>[r,regName(r)])]:[['all',tr('all')],...Object.keys(MACRO).map(k=>[k,pickL(W.MAC[k])]),...Object.keys(MAC).sort().map(u=>[u,u])];
+  const dvs=[...new Set(D.o.filter(o=>kind(o)!=='adm').map(o=>dimV(o)))].sort(),hasFx=!!(st.fx[MON[S.m]]);
+  const sel=(id,cur,list)=>`<select id="${id}">${list.map(([k,v])=>`<option value="${esc(k)}"${cur===k?' selected':''}>${esc(v)}</option>`).join('')}</select>`;
+  $('filt').innerHTML=`<span class="mut">${tr('view')}</span><button data-mode="int" aria-pressed="${S.mode==='int'}">${tr('int')}</button><button data-mode="geo" aria-pressed="${S.mode==='geo'}">${tr('geo')}</button>
+   <span class="mut">${tr('scope')}</span>${sel('f-reg',S.reg,opts)}<span class="mut">${tr('month')}</span>${sel('f-m',String(S.m),months().map(m=>[String(m),mname(m)]))}
+   <span class="mut">${tr('dim')}</span>${sel('f-dim',S.dim,Object.keys(W.D).map(k=>[k,pickL(W.D[k])]))}${sel('f-dv',S.dv,[['all',tr('all')],...dvs.map(v=>[v,dimL(v)])])}
+   <span class="mut">${tr('color')}</span>${sel('f-col',S.color,[['kind',pickL(W.D.kind)],...['hpp','cpk','ppp','vio'].map(k=>[k,pickL(W.R[k])])])}${S.mode==='geo'?`<span class="mut">${tr('geoNote')}</span>`:''}`;
+  const a=he4(S.m),p=S.m?he4(S.m-1):0,os=D.o.filter(o=>inScope(o)&&kind(o)!=='adm'),cnt=k=>os.filter(o=>kind(o)===k).length,fx=fxOf(S.m),r=ratios(fx);
+  const kp=[[a?fmS(a):'–',tr('kHe',mname(S.m))+(S.mode==='int'&&S.reg!=='all'?' · '+S.reg:'')],[a&&p?(a>=p?'+':'')+fn((a/p-1)*100,1)+'%':'–',tr('kMom')],[os.length,tr('kOut')],[cnt('tc'),pickL(W.K.tc)],[cnt('dc'),pickL(W.K.dc)],
+   [fx.hc?fn(fx.hc,0):null,tr(W.M.hc)],...['hpp','cpk','ppp','vio'].map(k=>[r[k]==null?null:rFmt[k](r[k]),tr(W.R[k])])];
+  $('kpi').innerHTML=kp.map(([b,s])=>`<div class="card${b==null?' off':''}"><b>${b??tr('pending')}</b><span>${esc(s)}</span></div>`).join('');
+  const A=alerts();
+  $('charts').innerHTML=`<section class="card"><h2>${tr('cTrend')}</h2>${lineChart()}<details><summary class="mut">${tr('tbl')}</summary>${table([tr('month'),...W.G.slice(0,4).map(pickL),tr('tot')],months().map(m=>{const g=heOf(m).slice(0,4);return`<tr><td>${mname(m)}</td>${g.map(n=>`<td class="n">${fm(n)}</td>`).join('')}<td class="n"><b>${fm(sum(g))}</b></td></tr>`}))}</details></section>
+   <section class="card"><h2>${tr('cMix')}</h2>${legend()}${mixChart()}</section>
+   <section class="card"><h2>${tr('cOut',pickL(W.D[S.dim]))}</h2>${outTable()}</section>
+   ${hasFx?`<section class="card" style="grid-column:span 2"><h2>${tr('cTop',mname(S.m))}</h2>${topTable()}</section>`:''}
+   <section class="card" style="grid-column:1/-1"><h2>${tr('cVer',(S.mode==='int'&&S.reg!=='all'?regName(S.reg)+' · ':'')+mname(S.m))}</h2>${verTable()}</section>`;
+  $('mbar').innerHTML=`<button data-base="online" aria-pressed="${S.base==='online'}">${tr('on')}</button><button data-base="offline" aria-pressed="${S.base==='offline'}">${tr('off')}</button>`;
+  $('find').placeholder=tr('find');
+  $('leg').innerHTML=S.color==='kind'?Object.keys(W.K).map(k=>`<label class="chk"><input type="checkbox" data-show="${k}"${S.show[k]?' checked':''}><i style="background:${k==='fr'||k==='adm'?'transparent':HEX[k]};border:2px solid ${HEX[k]}"></i>${pickL(W.K[k])}</label>`).join('')+(S.note?`<span>${tr('fail')}</span>`:'')
+   :`<span>${pickL(W.R[S.color])}:</span>${RAMP.map((c,i)=>`<span><i style="background:${c}"></i>${['P0–20','P20–40','P40–60','P60–80','P80–100'][i]}</span>`).join('')}<span><i style="background:#4a4a4a"></i>${tr('pending')}</span>`;
+  $('panel').innerHTML=S.sel==null?`<h2>${tr('cAl',mname(S.m))}</h2>${alertList(A)}<h2 style="margin-top:14px">${tr('cReg',mname(S.m))}</h2>${legend()}${regChart()}`:outletCard(S.sel);
+  paintMap();
+}
+
+/* ---------- maps ---------- */
+const BR=[[-33.8,-73.9],[5.3,-34.8]],E='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_';
+function mkMap(id){const m=L.map(id,{preferCanvas:true,minZoom:3,zoomSnap:.25}).fitBounds(BR);m.createPane('st').style.zIndex=350;
+  m.t=L.layerGroup([L.tileLayer(E+'Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,attribution:'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors'}),L.tileLayer(E+'Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:16})]);
+  let f=0;m.t.getLayers()[0].on('tileerror',()=>{if(++f===6&&S.base==='online'){S.base='offline';S.note=1;baseAll();if(S.tab==='dash')vDash()}});
+  m.s=L.layerGroup(Object.entries(D.geo).map(([uf,r])=>L.polygon(r,{pane:'st',color:'#3a3a3a',weight:1,fillColor:'#1d1d1d',fillOpacity:1}).bindTooltip(uf,{sticky:true})));return m}
+const maps={},setBase=m=>{if(S.base==='online'){m.s.remove();m.t.addTo(m)}else{m.t.remove();m.s.addTo(m)}},baseAll=()=>Object.values(maps).forEach(setBase);
+let grp,links,mk=[];
+function initMap(){
+  const m=maps.d=mkMap('map');grp=L.layerGroup().addTo(m);links=L.layerGroup().addTo(m);
+  D.o.forEach((o,i)=>{mk[i]=L.circleMarker([o[11],o[12]]).bindTooltip(o[1]).on('click',()=>{S.sel=i;vDash()})});setBase(m);
+}
+const ORD=D.o.map((o,i)=>i).sort((a,b)=>'fr own adm dc tc'.indexOf(kind(D.o[a]))-'fr own adm dc tc'.indexOf(kind(D.o[b])));
+const linkTo=(lay,o)=>{for(const n of(o[16]+','+o[17]).split(',')){const j=byName[n.trim()];if(j!=null&&D.o[j]!==o){L.polyline([[o[11],o[12]],[D.o[j][11],D.o[j][12]]],{color:HEX[kind(D.o[j])],weight:2,dashArray:'6 6'}).addTo(lay);L.circleMarker([D.o[j][11],D.o[j][12]],{radius:7,color:'#000',weight:1,fillColor:HEX[kind(D.o[j])],fillOpacity:1}).bindTooltip(D.o[j][1]).addTo(lay)}}};
+function paintMap(){
+  if(!maps.d)return;grp.clearLayers();links.clearLayers();
+  let q=null;if(S.color!=='kind'){const t=st.fx[MON[S.m]]||{},v={};for(const[c,x]of Object.entries(t)){const r=ratios(Object.assign({n:1},x))[S.color];if(r!=null&&byCode[c]!=null)v[byCode[c]]=r}const s=Object.values(v).sort((a,b)=>a-b);q=i=>v[i]==null?null:RAMP[Math.min(4,s.filter(x=>x<v[i]).length*5/s.length|0)]}
+  for(const pass of[0,1])for(const i of ORD){const o=D.o[i],k=kind(o),inn=inScope(o);if(inn!==!!pass||(!S.show[k]&&i!==S.sel))continue;
+    const r={tc:7,dc:5,adm:4}[k]||3,qc=q&&q(i),c=!inn?'#3a3a3a':q?(qc||'#4a4a4a'):HEX[k],sel=i===S.sel,hollow=!q&&(k==='fr'||k==='adm');
+    mk[i].setRadius(sel?r+5:q&&qc?r+1:r).setStyle({color:sel?'#fff':c,weight:sel?3:hollow?1.4:1,fillColor:c,fillOpacity:hollow?0:.95,opacity:1});grp.addLayer(mk[i])}
+  if(S.sel!=null){linkTo(links,D.o[S.sel]);mk[S.sel].bringToFront()}
+}
+function outletCard(i){
+  const o=D.o[i],k=kind(o),link=s=>s.split(',').filter(Boolean).map(n=>byName[n.trim()]!=null?`<button class="sm" data-oi="${byName[n.trim()]}">${esc(n)}</button>`:esc(n)).join(' ')||'–';
+  const ps=[0,1].map(f=>D.prof[profFor(o,!!f)]).filter((p,j,a)=>p&&a.indexOf(p)===j),c=ci(MON[S.m]),g=o[10]&&c>=0?D.cube[o[10]][c]:null,x=(st.fx[MON[S.m]]||{})[o[0]],r=x&&ratios(Object.assign({n:1},x));
+  return`<div class="row" style="justify-content:space-between"><h2 style="font-size:20px;margin:0">${esc(o[1])}</h2><button class="sm" data-close>×</button></div><div class="row"><span class="chip" style="border-color:${HEX[k]}">${pickL(W.K[k])}</span><span class="chip">${o[0]} · ${esc(o[2])}</span>${o[15]?`<span class="chip">${esc(o[15])}</span>`:''}<span class="chip">${tr(o[5]?'self':'fran')}</span></div>
+  <dl class="kv"><dt>${tr('dReg')}</dt><dd><b>${esc(regName(o[10]))}</b></dd><dt>${tr('dPar')}</dt><dd>${esc(o[3])}</dd><dt>${tr('dRm')}</dt><dd>${esc(o[20]||'–')} / ${esc(o[21])}</dd><dt>${tr('dCity')}</dt><dd>${esc(o[9])} – ${o[8]} · ${esc(pickL(W.MAC[MAC[o[8]]]||['','','']))}</dd>
+  <dt>${tr('dAddr')}</dt><dd>${esc(o[13]||'–')}</dd><dt>${tr('dLL')}</dt><dd>${o[11]}, ${o[12]}</dd><dt>${tr('dHrs')}</dt><dd>${esc(o[14]||'–')}</dd><dt>${tr('dOpen')}</dt><dd>${o[18]} · ${tr(dimV(o,'age'))}</dd>
+  <dt>${tr('dTc')}</dt><dd>${link(o[16])}</dd><dt>${tr('dDc')}</dt><dd>${link(o[17])}</dd><dt>${tr('dUn')}</dt><dd>${esc(D.un[o[19]]||'–')}</dd></dl>
+  <h2>${tr('dFx',mname(S.m))}</h2>${x?`<dl class="kv">${Object.keys(W.M).map(q=>`<dt>${tr(W.M[q])}</dt><dd>${fn(+x[q]||0)}</dd>`).join('')}${Object.keys(W.R).map(q=>`<dt>${tr(W.R[q])}</dt><dd><b>${r[q]==null?'–':rFmt[q](r[q])}</b></dd>`).join('')}</dl>`:`<p class="mut">${tr('pending')}</p>`}
+  ${g?`<h2>${tr('dHe',mname(S.m))}</h2><dl class="kv">${W.G.map((y,j)=>g[j]?`<dt>${pickL(y)}</dt><dd>${fm(g[j])}</dd>`:'').join('')}<dt>${tr('tot')}</dt><dd><b>${fm(sum(g))}</b></dd></dl>`:''}
+  ${ps.map(p=>`<h2>${p.office?tr('office'):tr('oper')}</h2>${unionKV(p)}`).join('')}
+  ${o[5]&&o[10]&&k!=='adm'?`<button class="pri" data-here="${i}">${tr('here')}</button>`:''}`;
+}
+
+/* ---------- union rules & union map ---------- */
+function profFor(o,office){
+  const ps=D.prof.map((p,i)=>[p,i]).filter(([p])=>p.uf===o[8]&&p.office===office),city=nrm(o[9]),ex=p=>p.name.split(')').slice(1).join(')').trim();
+  const m=ps.find(([p])=>ex(p)&&nrm(ex(p)).split(',').some(x=>x.trim()===city))||ps.find(([p])=>!ex(p))||ps[0];return m?m[1]:-1;
+}
+const heTxt=he=>he.monthly?tr('mon',he.monthly,fn(he.r*100),fn(he.r2*100)):he.daily?tr('day',he.daily,fn(he.r*100),fn(he.r2*100)):tr('flat',fn(he.r*100));
+function bhTxt(p){const s=p.bh;if(!s)return tr('bhNone');let m=s.match(/A CADA (\d+) MESES/i);
+  return(m?tr('bhEvery',m[1]):/NECESSARIO ACORDO/i.test(s)?tr('bhNeed'):(m=s.match(/ACORDO COLETIVO (\d+)/i))?tr('bhAct',m[1]):s)+(p.split?tr('bhSplit'):'')+(p.bhLim?tr('bhLim'):'')}
+const unionKV=p=>`<dl class="kv"><dt>${tr('unions')}</dt><dd>${p.unions.slice(0,3).map(esc).join('<br>')}${p.unions.length>3?`<details><summary class="mut">+${p.unions.length-3}</summary>${p.unions.slice(3).map(esc).join('<br>')}</details>`:''}</dd><dt>${tr('punch')}</dt><dd>${p.punch}</dd><dt>${tr('he')}</dt><dd><b>${esc(heTxt(p.he))}</b></dd><dt>${tr('hed')}</dt><dd>${pc(p.hed)}</dd><dt>${tr('not')}</dt><dd>${pc(p.not)}</dd>
+ <dt>${tr('bh')}</dt><dd>${esc(bhTxt(p))}${p.months?' · '+esc(p.months):''}</dd>${p.ar?`<dt>${tr('ar')}</dt><dd><b>${esc(tr('arD',fn(p.ar[0]),fn(p.ar[1])))}</b></dd>`:''}</dl>${p.orig?`<details><summary class="mut">${tr('orig')}</summary><p class="mut" style="white-space:pre-wrap">${esc(p.orig)}</p></details>`:''}`;
+const special=p=>p.he.monthly||p.he.daily||p.he.r!==.5||p.not!==.2||p.split||p.ar,UF=Object.keys(D.geo).sort();
+let upoly={};
+function initUni(){
+  const m=maps.u=L.map('umap',{preferCanvas:true,minZoom:3,zoomSnap:.25}).fitBounds(BR);
+  for(const u of UF)upoly[u]=L.polygon(D.geo[u],{weight:1.2,color:'#0b0b0b',fillOpacity:1}).bindTooltip(u,{permanent:true,direction:'center',className:'uflab'}).on('click',()=>{S.uf=u;vUni()}).addTo(m);
+  for(const o of D.o){const k=kind(o);if(k!=='adm')L.circleMarker([o[11],o[12]],k==='tc'?{radius:6,color:'#000',weight:1,fillColor:HEX.tc,fillOpacity:1}:{radius:2,stroke:false,fillColor:k==='dc'?HEX.dc:'#9c9c9c',fillOpacity:.9}).bindTooltip(o[1]).addTo(m)}
+}
+function vUni(){
+  if(!maps.u)initUni();const uf=S.uf,os=D.o.filter(o=>o[8]===uf&&(o[6]||o[7])),one=(u,f)=>D.prof.filter(p=>p.uf===u&&p.office===f);
+  for(const u of UF)upoly[u].setStyle(u===uf?{fillColor:'#7a8fb0',color:'#fff',weight:2.5}:{fillColor:D.prof.some(p=>p.uf===u&&special(p))?'#3b4a5e':'#2a2a2a',color:'#0b0b0b',weight:1.2});upoly[uf].bringToFront();
+  $('uhint').innerHTML=`${tr('uHint')} <span class="leg" style="display:inline-flex"><span><i style="background:${HEX.tc}"></i>${pickL(W.K.tc)}</span><span><i style="background:${HEX.dc}"></i>${pickL(W.K.dc)}</span></span>`;
+  $('upanel').innerHTML=`<h2 style="font-size:22px">${uf} · ${esc(pickL(W.MAC[MAC[uf]]))}</h2>${D.prof.filter(p=>p.uf===uf).map(p=>`<h2><span class="chip">${p.office?tr('office'):tr('oper')}</span> ${esc(p.name)}</h2>${unionKV(p)}`).join('')}
+   <h2>${tr('uHubs')}</h2><div>${os.map(o=>`<button class="sm" data-oi="${byCode[o[0]]}">${esc(o[1])}</button>`).join('')||'–'}</div>`;
+  $('utable').innerHTML=`<h2>${tr('uAll')}</h2>${table(['UF',tr('oper')+' · '+tr('he'),tr('not'),tr('office')+' · '+tr('bh'),tr('bm'),tr('ar')],UF.filter(u=>one(u,false).length).map(u=>{const o=one(u,false),f=one(u,true)[0];
+   return`<tr data-uf="${u}" class="${u===uf?'on':''}"><td><b>${u}</b></td><td>${[...new Set(o.map(p=>heTxt(p.he)))].map(esc).join('<br>')}</td><td>${[...new Set(o.map(p=>pc(p.not)))].join(' / ')}</td><td>${f?esc(bhTxt(f)):''}</td><td>${f?esc(f.months):''}</td><td>${f&&f.ar?esc(tr('arD',fn(f.ar[0]),fn(f.ar[1]))):''}</td></tr>`}),6)}`;
+  maps.u.invalidateSize();
+}
+
+/* ---------- questions ---------- */
+const TYPES=['hora','he50','he100','bank','split','inter','intra','ar','dsr','night','combo'],LV={hora:1,he50:1,he100:1,bank:1,split:2,inter:2,intra:2,ar:2,dsr:2,night:2,combo:3};
+const HOL=['1-1','4-3','4-21','5-1','9-7','10-12','11-2','11-15','11-20','12-25'];
+const QP=D.o.map((o,i)=>i).filter(i=>{const o=D.o[i];return o[5]&&o[4]<2&&o[10]&&kind(o)!=='adm'&&profFor(o,false)>=0});
+const qmon=m=>new Date(2026,m,1).toLocaleDateString(LOC(),{month:'long',year:'numeric'});
+function days(m){let du=0,df=0;const n=new Date(2026,m+1,0).getDate();for(let d=1;d<=n;d++){const w=new Date(2026,m,d).getDay();if(w===0||HOL.includes((m+1)+'-'+d))df++;else du++}return[du,df]}
+function rates(q){if(st.cfg.src==='law'||q.oi==null)return{r:.5,he:{r:.5},hed:1,not:.2,law:1,heTxt:'50%'};
+  const p=D.prof[q.pi];return{r:p.he.r,he:p.he,hed:p.hed,not:p.not,heTxt:heTxt(p.he),ar:p.ar?tr('arD',fn(p.ar[0]),fn(p.ar[1])):''}}
+const qText=q=>{const R=rates(q);return tr(W.P[q.type],{he:R.heTxt,hed:pc(R.hed),r:pc(R.r),not:pc(R.not),ar:R.ar})};
+function place(type){
+  const office=type==='bank'||type==='split',ok=i=>{const p=D.prof[profFor(D.o[i],office)];return p&&(type==='split'?p.split:type==='ar'?!!p.ar:type==='bank'?!!p.bh&&!p.split&&!!p.months:true)};
+  let f=S.fix!=null?[S.fix].filter(ok):QP.filter(i=>inScope(D.o[i])&&ok(i));if(!f.length)f=QP.filter(ok);
+  const oi=pick(f);return{oi,oc:D.o[oi][0],pi:profFor(D.o[oi],office),office};
+}
+function gen(type){
+  const p=Object.assign({type,sal:ri(36,120)*50,div:pick([220,220,220,200,180])},place(type)),he=D.prof[p.pi].he,cct=st.cfg.src==='cct';
+  if(type!=='dsr'&&type!=='ar'){const k=Math.random();p.ad=k<.25?{k:'peri'}:k<.5?{k:'ins',g:pick([10,20,20,40])}:{k:'none'}}
+  if(type==='he50'||type==='combo'){if(he.daily&&cct){p.days=[...Array(ri(4,8))].map(()=>ri(2,8)/2);p.h=sum(p.days)}else p.h=he.monthly&&cct?ri(he.monthly-12,he.monthly+30):ri(2,40)/2}
+  if(type==='he100')p.h=ri(2,16)/2;
+  if(type==='bank'){p.h=ri(4,60)/2;p.bm=D.prof[p.pi].months}
+  if(type==='split')p.h=ri(10,60);
+  if(type==='inter'||type==='combo'){let e,s;do{e=ri(80,95)*15;s=ri(20,32)*15}while(1440-e+s>=660||1440-e+s<360);p.end=e;p.start=s}
+  if(type==='intra'){p.work=pick([7,7.33,8,8,8.8,9,10]);p.pause=ri(0,11)*5}
+  if(type==='ar'){p.days=[...Array(ri(8,14))].map(()=>pick([.5,1,1.5,2,2,2.5,2.5,3,3.5,4]));delete p.sal;delete p.div}
+  if(type==='dsr'){delete p.sal;delete p.div;p.month=ri(0,11);p.amt=ri(300,3000)+ri(0,99)/100}
+  if(type==='night'){p.from=pick([1320,1350,1380]);p.dur=pick([60,90,120,150,180,210,240])}
+  if(type==='combo'){p.h2=pick([0,4,6,8,8,10]);p.pause=pick([60,30,40,45,50]);p.month=ri(0,11)}
+  return p;
+}
+function calc(p){
+  const R=rates(p),st0=[],sm=st.cfg.sm,add=(k,a,b)=>st0.push([pickL(W.T[k]),a,b]);
+  if(!R.law)add('rule',`${D.o[p.oi][8]} · ${D.prof[p.pi].name}`,p.type==='he100'?pc(R.hed):R.heTxt);
+  const hourly=()=>{let b=p.sal;const ad=p.ad||{k:'none'};
+    if(ad.k==='peri'){b=p.sal*1.3;add('base',`${fm(p.sal)} + 30% × ${fm(p.sal)}`,fm(b))}
+    if(ad.k==='ins'){b=p.sal+sm*ad.g/100;add('base',`${fm(p.sal)} + ${ad.g}% × ${fm(sm)}`,fm(b))}
+    const h=b/p.div;add('hora',`${fm(b)} ÷ ${p.div}`,f4(h));return h};
+  const ot=(h,n,r,k)=>{const v=h*n*(1+r);add(k,`${f4(h)} × ${fn(n)}h × ${mu(r)}`,fm(v));return v};
+  const tier=(h,a,b,he)=>{const v=h*(a*(1+he.r)+b*(1+he.r2));add('he50',`${f4(h)} × (${fn(a)}h × ${mu(he.r)} + ${fn(b)}h × ${mu(he.r2)})`,fm(v));return v};
+  const reg=(h,n)=>{const he=R.he;
+    if(he.monthly&&n>he.monthly)return tier(h,he.monthly,n-he.monthly,he);
+    if(he.daily&&p.days){const a=sum(p.days.map(d=>Math.min(d,he.daily))),b=sum(p.days.map(d=>Math.max(0,d-he.daily)));add('tier',p.days.map(d=>fn(d)+'h').join(' + '),`${fn(a)}h / ${fn(b)}h`);return tier(h,a,b,he)}
+    return ot(h,n,he.r,'he50')};
+  const inter=h=>{const r=1440-p.end+p.start;add('rest',`${hm(p.end)} → ${hm(p.start)}`,fn(r/60)+'h');add('short',`11 − ${fn(r/60)}`,fn((660-r)/60)+'h');return ot(h,(660-r)/60,R.r,'inter')};
+  const intra=h=>{add('ishort',`60 − ${p.pause}`,(60-p.pause)+' min');return ot(h,(60-p.pause)/60,R.r,'intra')};
+  const dsr=b=>{const[du,df]=days(p.month);add('days',qmon(p.month),`${du} / ${df}`);const v=b/du*df;add('dsr',`${fm(b)} ÷ ${du} × ${df}`,fm(v));return v};
+  let a=0;
+  switch(p.type){
+    case'hora':a=hourly();break;
+    case'he50':a=reg(hourly(),p.h);break;
+    case'he100':a=ot(hourly(),p.h,R.hed,'he100');break;
+    case'bank':a=ot(hourly(),p.h,R.r,'bank');break;
+    case'split':{const h=hourly();add('half',`${fn(p.h)}h ÷ 2`,`${fn(p.h/2)}h / ${fn(p.h/2)}h`);a=ot(h,p.h/2,R.r,'paid');break}
+    case'inter':a=inter(hourly());break;
+    case'intra':a=intra(hourly());break;
+    case'ar':{const[lim,val]=D.prof[p.pi].ar,n=p.days.filter(d=>d>lim).length;add('arDays',`> ${fn(lim)}h: `+p.days.map(d=>d>lim?`[${fn(d)}]`:fn(d)).join(' '),String(n));a=n*val;add('ar',`${n} × ${fm(val)}`,fm(a));break}
+    case'dsr':a=dsr(p.amt);break;
+    case'night':{const h=hourly(),nh=p.dur/52.5;add('nh',`${p.dur} ÷ 52,5`,fn(nh,4)+'h');a=h*nh*(1+R.not)*(1+R.r);add('night',`${f4(h)} × ${fn(nh,4)} × ${mu(R.not)} × ${mu(R.r)}`,fm(a));break}
+    case'combo':{const h=hourly(),v1=reg(h,p.h),v2=p.h2?ot(h,p.h2,R.hed,'he100'):0,vi=inter(h),va=p.pause<60?intra(h):0,b=v1+v2+vi;
+      add('dsrBase',[v1,v2,vi].filter(Boolean).map(fm).join(' + '),fm(b));const d=dsr(b);a=b+va+d;add('total',[v1,v2,vi,va,d].filter(Boolean).map(fm).join(' + '),fm(a));break}
+  }
+  const k=p.type==='hora'?1e4:100;return{a:Math.round(a*k)/k,st:st0};
+}
+function facts(p){
+  const F=W.F,o=[],f=(k,v)=>o.push([pickL(F[k]),v]),dl=d=>d.map(x=>fn(x)+'h').join(' · ');
+  if(p.sal){f('sal',fm(p.sal));f('div',p.div);const ad=p.ad||{k:'none'};f('ad',ad.k==='peri'?pickL(F.peri):ad.k==='ins'?tr(F.ins,ad.g):pickL(F.adN));if(ad.k==='ins')f('sm',fm(st.cfg.sm))}
+  if(['he50','he100','split','combo'].includes(p.type))p.days?f('days',dl(p.days)):f('h',fn(p.h)+'h');
+  if(p.type==='combo')f('h2',fn(p.h2)+'h');
+  if(p.type==='bank'){f('bh',fn(p.h)+'h');if(p.bm)f('bm',p.bm)}
+  if(p.type==='ar')f('days',dl(p.days));
+  if(p.end!=null){f('end',hm(p.end));f('start',hm(p.start))}
+  if(p.work!=null)f('work',hm(Math.round(p.work*60)));
+  if(p.pause!=null)f('pause',p.pause+' min');
+  if(p.type==='dsr')f('amt',fm(p.amt));
+  if(p.month!=null){const[du,df]=days(p.month);f('month',qmon(p.month));f('du',du);f('df',df)}
+  if(p.type==='night'){f('from',hm(p.from));f('to',hm(p.from+p.dur))}
+  return o;
+}
+function parse(s){if(typeof s==='number')return s;s=String(s??'').replace(/R\$|\s/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if((s.match(/\./g)||[]).length>1||/^\d{1,3}\.\d{3}$/.test(s))s=s.replace(/\./g,'');return Number(s)}
+function newQ(){let ty=S.type;if(ty==='all')ty=st.wrong.length&&Math.random()<.3?pick(st.wrong).q.type:pick(TYPES);S.q=gen(ty);S.input='';S.done=null}
+function submit(reveal){
+  const u=parse(S.input),{a}=calc(S.q);if(!reveal&&!Number.isFinite(u)){S.done={err:1};return vQuiz()}
+  const d=reveal?Infinity:Math.abs(u-a),ok=d<=Math.max(.05,Math.abs(a)*.005),s=st.stats[S.q.type]??={n:0,ok:0};
+  S.done={u:reveal?null:u,a,ok,exact:d<=(S.q.type==='hora'?1e-4:.005)};s.n++;if(ok)s.ok++;st.streak=ok?st.streak+1:0;
+  if(!ok)st.wrong=[{q:S.q,u:S.done.u,a,at:Date.now()},...st.wrong].slice(0,50);save();vQuiz();
+}
+let qlay;
+function vQuiz(){
+  const q=S.q,d=S.done,R=rates(q),o=D.o[q.oi];
+  $('qtop').innerHTML=`<label class="mut" for="q-ty">${tr('type')}</label><select id="q-ty">${['all',...TYPES].map(k=>`<option value="${k}"${S.type===k?' selected':''}>${k==='all'?tr('rand'):`${pickL(W.N[k])} · ${tr('lv')} ${LV[k]}`}</option>`).join('')}</select>
+   <label class="mut" for="q-src">${tr('src')}</label><select id="q-src"><option value="cct">${tr('cct')}</option><option value="law"${st.cfg.src==='law'?' selected':''}>${tr('law')}</option></select>
+   <label class="mut" for="q-sm">${tr('sm')}</label><input id="q-sm" type="number" min="0" step="1" value="${st.cfg.sm}" style="width:110px">${S.fix!=null?`<span class="chip">${esc(D.o[S.fix][1])} <button class="sm" data-unfix>×</button></span>`:S.reg!=='all'?`<span class="chip">${tr('scope')}: ${esc(S.reg)}</span>`:''}`;
+  const res=d&&d.err?`<p class="no">${tr('nan')}</p>`:d?`<hr style="border-color:var(--line)"><p>${d.u==null?'':`<span class="${d.ok?'ok':'no'}">${d.ok?(d.exact?tr('right'):tr('close')):tr('wrong')}</span> · `}<span class="mut">${tr('ans')}</span></p><div class="big">${q.type==='hora'?f4(d.a):fm(d.a)}</div>
+   <h2 style="margin-top:12px">${tr('steps')}</h2><ol>${calc(q).st.map(s=>`<li>${esc(s[0])}: <code>${esc(s[1])}</code> = <b>${esc(s[2])}</b></li>`).join('')}</ol>`:'';
+  $('qcard').innerHTML=`<div class="row"><span class="chip">${pickL(W.N[q.type])}</span><span class="chip">${tr('lv')} ${LV[q.type]}</span></div>
+   <p class="q">${esc(qText(q))}</p><div class="facts">${facts(q).map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+   <form class="row" id="fa"><label class="mut" for="ua">${tr('your')}</label><input id="ua" inputmode="decimal" autocomplete="off" value="${esc(S.input)}" style="width:180px;font-size:18px"${d&&!d.err?' disabled':''}>
+   ${d&&!d.err?`<button type="button" class="pri" id="b-next">${tr('next')}</button>`:`<button class="pri">${tr('submit')}</button><button type="button" id="b-show">${tr('show')}</button>`}</form><p class="mut">${tr('tol')}</p>${res}`;
+  $('qwho').innerHTML=`<h2>${tr('where')}</h2><p style="margin:0"><b>${esc(o[1])}</b> · ${esc(o[9])} – ${o[8]}</p><p class="mut" style="margin:2px 0 0">${esc(regName(o[10]))} · ${pickL(W.K[kind(o)])} · ${q.office?tr('office'):tr('oper')} <button class="sm" data-oi="${q.oi}">${tr('onMap')}</button></p>`;
+  $('qrule').innerHTML=R.law?`<p class="mut">${tr('lawMode')}</p>`:unionKV(D.prof[q.pi]);
+  if(!maps.q){maps.q=mkMap('qmap');setBase(maps.q);qlay=L.layerGroup().addTo(maps.q)}
+  qlay.clearLayers();linkTo(qlay,o);L.circleMarker([o[11],o[12]],{radius:9,color:'#fff',weight:3,fillColor:HEX[kind(o)],fillOpacity:1}).bindTooltip(o[1]).addTo(qlay);
+  maps.q.invalidateSize();const b=L.latLngBounds(qlay.getLayers().filter(l=>l.getLatLng).map(l=>l.getLatLng()));maps.q.fitBounds(b.pad(.4),{maxZoom:10});
+  const tn=sum(Object.values(st.stats).map(s=>s.n)),to=sum(Object.values(st.stats).map(s=>s.ok));
+  $('qstats').innerHTML=`<section class="card"><div class="kpis" style="margin:0"><div><b>${tn}</b><span>${tr('answered')}</span></div><div><b>${tn?Math.round(to/tn*100)+'%':'–'}</b><span>${tr('acc')}</span></div><div><b>${st.streak}</b><span>${tr('streak')}</span></div></div>
+   ${TYPES.map(k=>{const s=st.stats[k];return`<div class="row" style="justify-content:space-between;font-size:13px;margin-top:6px"><span>${pickL(W.N[k])}</span><span class="mut">${s?s.ok+'/'+s.n:'–'}</span></div><div class="bar"><i style="width:${s?s.ok/s.n*100:0}%"></i></div>`}).join('')}</section>
+   <section class="card"><h2>${tr('mist')}</h2>${st.wrong.length?st.wrong.slice(0,10).map((w,i)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${pickL(W.N[w.q.type])} <span class="mut">${esc(D.o[byCode[w.q.oc]]?.[1]||'')} · ${tr('you')} ${w.u==null?'–':fm(w.u)} · ${tr('ans')} ${fm(w.a)}</span></span><button class="sm" data-redo="${i}">${tr('redo')}</button></div>`).join('')+`<p><button id="b-clr">${tr('clear')}</button></p>`:`<p class="mut">${tr('none')}</p>`}</section>
+   <p class="mut" style="grid-column:1/-1">${tr('note')}</p>`;
+}
+
+/* ---------- data interface: outlet code + month ---------- */
+const FIELDS={code:['网点编号','code','codigo','outlet','filial_code'],month:['月份','month','mes','competencia'],hc:['在职人数','headcount','hc','efetivo'],vol:['票量','业务量','volume','parcels','vol'],heH:['加班小时','overtime_hours','he_horas','horas_extras'],heV:['加班费','overtime_cost','he_valor','valor_he'],v2h:['超2小时次数','over_2h','acima_2h'],v11:['未满11小时次数','under_11h','interjornada'],vin:['吃饭不足次数','short_break','intrajornada']};
+const hkey=h=>{const n=nrm(h).replace(/[\s_\-()]/g,'');for(const[k,a]of Object.entries(FIELDS))if([k,...a].some(x=>nrm(x).replace(/[\s_\-()]/g,'')===n))return k};
+const monKey=v=>{if(typeof v==='number'&&v>20000){const d=new Date(Date.UTC(1899,11,30)+v*864e5);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')}
+  const s=String(v??'');let m=s.match(/(\d{4})\D(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0');m=s.match(/(\d{1,2})\D(\d{4})/);return m?m[2]+'-'+m[1].padStart(2,'0'):''};
+function csvRows(t){const sep=[';','\t',','].map(c=>[c,(t.split('\n')[0].match(new RegExp('\\'+c,'g'))||[]).length]).sort((a,b)=>b[1]-a[1])[0][0],out=[];let row=[],cell='',q=0;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){cell+='"';i++}else if(c==='"')q=0;else cell+=c}else if(c==='"')q=1;else if(c===sep){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x!==''))out.push(row);row=[];cell=''}else cell+=c}
+  row.push(cell);if(row.some(x=>x!==''))out.push(row);const h=out.shift()||[];return out.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))}
+function ingest(rows,replace){
+  if(replace)st.fx={};let n=0,miss=new Set(),ok=new Set();
+  for(const r of rows){const x={};for(const[k,v]of Object.entries(r)){const f=hkey(k);if(f)x[f]=v}
+    const c=String(x.code??'').trim(),m=monKey(x.month);if(!c||!m)continue;if(byCode[c]==null){miss.add(c);continue}
+    const t=(st.fx[m]??={})[c]={};for(const k of Object.keys(W.M)){const v=parse(x[k]);if(Number.isFinite(v))t[k]=v}n++;ok.add(c)}
+  st.demo=0;save();setMonths();S.msg=tr('loaded',n,Object.keys(st.fx).length,ok.size,miss.size)+(miss.size?' ('+[...miss].slice(0,8).join(', ')+')':'');render();
+}
+async function readFile(f){
+  if(/\.json$/i.test(f.name))return ingest([].concat(JSON.parse(await f.text())).flatMap(x=>x.rows||[x]));
+  if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+    const wb=XLSX.read(await f.arrayBuffer());return ingest(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{raw:true}))}
+  ingest(csvRows(await f.text()));
+}
+async function pull(){if(!st.cfg.url)return;try{const r=await fetch(st.cfg.url,{cache:'no-store'}),t=await r.text();let j;try{j=JSON.parse(t)}catch(e){}ingest(j?[].concat(j).flatMap(x=>x.rows||x.data||[x]):csvRows(t),true)}catch(e){S.msg='✕ '+e.message;render()}}
+let timer;const arm=()=>{clearInterval(timer);if(st.cfg.url&&st.cfg.every)timer=setInterval(pull,st.cfg.every*6e4)};
+function demo(){
+  const rows=[];for(const m of['2026-10','2026-11'])for(const i of QP){const o=D.o[i],k=kind(o),hc=k==='tc'?ri(120,420):k==='dc'?ri(25,90):ri(4,25),vol=hc*ri(700,1600)*(k==='tc'?6:1),hpp=Math.random()<.06?ri(46,80):ri(8,40);
+    rows.push({code:o[0],month:m,hc,vol,heH:hc*hpp,heV:hc*hpp*ri(14,24)*(Math.random()<.04?3:1),v2h:Math.random()<.15?ri(1,hc):0,v11:Math.random()<.1?ri(1,hc/2+1):0,vin:Math.random()<.08?ri(1,5):0})}
+  ingest(rows,true);st.demo=1;save();render();
+}
+function vApi(){
+  const tpl=[Object.values(FIELDS).map(a=>a[0]),...QP.slice(0,3).map(i=>[D.o[i][0],'2026-11','','','','','','',''])].map(r=>r.join(';')).join('\n');
+  $('v-api').innerHTML=`<div class="g2"><section class="card"><h2>${tr('apiT')}</h2><p>${tr('apiTxt')}</p>${table([tr('fld'),tr('alias'),tr('req')],Object.entries(FIELDS).map(([k,a])=>`<tr><td><code>${k}</code> ${esc(W.M[k]?tr(W.M[k]):a[0])}</td><td>${a.map(esc).join(' · ')}</td><td>${k==='code'||k==='month'?'✓':''}</td></tr>`),3)}
+   <div class="row" style="margin-top:12px"><label class="pri" style="display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;background:var(--acc);cursor:pointer">${tr('imp')}<input type="file" id="a-file" accept=".csv,.txt,.json,.xlsx,.xls" hidden></label>
+   <a download="template_outlet_month.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent('﻿'+tpl)}"><button>${tr('tpl')}</button></a><button id="a-demo">${tr('demo')}</button><button id="a-wipe">${tr('wipe')}</button></div>
+   <div class="row" style="margin-top:10px"><input id="a-url" style="flex:1 1 320px" placeholder="${tr('url')}" value="${esc(st.cfg.url)}"><span class="mut">${tr('every')}</span><select id="a-every">${[0,5,15,60].map(v=>`<option value="${v}"${st.cfg.every==v?' selected':''}>${v?v+' min':tr('never')}</option>`).join('')}</select><button id="a-pull">${tr('pull')}</button></div>
+   <p class="mut">${esc(S.msg)}</p><pre>GET ${esc(st.cfg.url||'https://…/overtime?month=2026-11')}\n[{"网点编号":"31101","月份":"2026-11","在职人数":320,"票量":1200000,"加班小时":9600,"加班费":182000,"超2小时次数":41,"未满11小时次数":12,"吃饭不足次数":3}]</pre></section>
+   <section class="card"><h2>${tr('rules')}</h2><pre>${esc(tr('rulesTxt'))}</pre></section></div>`;
+}
+
+/* ---------- shell ---------- */
+function render(){
+  document.documentElement.lang=S.lang==='zh'?'zh-CN':S.lang;document.title=$('ttl').textContent=tr('ttl');$('sub').textContent=tr('sub');$('b-full').textContent=tr('full');
+  $('demo').innerHTML=st.demo?`<span class="demo">${tr('demoOn')}</span>`:'';
+  for(const b of document.querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',b.dataset.l===S.lang);
+  for(const k of['dash','uni','quiz','api']){$('t-'+k).textContent=tr(k);$('t-'+k).setAttribute('aria-selected',S.tab===k);$('v-'+k).hidden=S.tab!==k}
+  if(S.tab==='dash'){if(!maps.d)initMap();vDash();maps.d.invalidateSize()}else if(S.tab==='uni')vUni();else if(S.tab==='quiz')vQuiz();else vApi();
+}
+function findList(){const s=nrm($('find').value);$('res').innerHTML=s?D.o.map((o,i)=>[o,i]).filter(([o])=>nrm(o[0]+' '+o[1]+' '+o[2]).includes(s)).slice(0,8).map(([o,i])=>`<button data-oi="${i}">${esc(o[1])} <span class="mut">${o[0]} · ${esc(o[2])} · ${esc(o[9])}-${o[8]}</span></button>`).join(''):''}
+const focusOutlet=i=>{S.sel=i;S.tab='dash';render();maps.d.flyTo([D.o[i][11],D.o[i][12]],Math.max(maps.d.getZoom(),12),{duration:.8})};
+document.addEventListener('click',e=>{
+  const h=e.target.closest('[data-m],[data-reg],[data-dv],[data-uf],[data-oi],[data-oi2],button');if(!h)return;const ds=h.dataset;
+  if(ds.m!=null){S.m=+ds.m;return vDash()}
+  if(ds.uf){S.uf=ds.uf;return vUni()}
+  if(ds.dv!=null){S.dv=ds.dv===S.dv?'all':ds.dv;return vDash()}
+  if(ds.reg!=null){S.mode='int';S.reg=ds.reg===S.reg?'all':ds.reg;return vDash()}
+  if(ds.oi!=null||ds.oi2!=null){$('find').value='';findList();return focusOutlet(+(ds.oi??ds.oi2))}
+  if(ds.l){S.lang=st.lang=ds.l;save();return render()}
+  if(ds.tab){S.tab=ds.tab;return render()}
+  if(ds.mode){S.mode=ds.mode;S.reg='all';return vDash()}
+  if(ds.base){S.base=ds.base;S.note=0;baseAll();return vDash()}
+  if(ds.close!=null){S.sel=null;return vDash()}
+  if(ds.here!=null){S.fix=+ds.here;S.tab='quiz';newQ();return render()}
+  if(ds.unfix!=null){S.fix=null;newQ();return vQuiz()}
+  if(ds.redo!=null){const w=st.wrong[+ds.redo];S.q=Object.assign({},w.q,{oi:byCode[w.q.oc]??w.q.oi});S.input='';S.done=null;return vQuiz()}
+  ({'b-next':()=>{newQ();vQuiz();$('ua').focus()},'b-show':()=>submit(true),'b-clr':()=>{st.wrong=[];save();vQuiz()},'a-demo':demo,'a-pull':pull,'a-wipe':()=>{st.fx={};st.demo=0;S.msg='';save();setMonths();render()},
+    'b-full':()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()})[h.id]?.();
+});
+document.addEventListener('submit',e=>{e.preventDefault();submit(false)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='ua')S.input=t.value;if(t.id==='find')findList();if(t.id==='q-sm'&&+t.value>0){st.cfg.sm=+t.value;save()}});
+document.addEventListener('change',e=>{const t=e.target,v=t.value,id=t.id;
+  if(id==='f-reg'){S.reg=v;vDash()}if(id==='f-m'){S.m=+v;vDash()}if(id==='f-dim'){S.dim=v;S.dv='all';vDash()}if(id==='f-dv'){S.dv=v;vDash()}if(id==='f-col'){S.color=v;vDash()}
+  if(t.dataset.show){S.show[t.dataset.show]=t.checked;paintMap()}
+  if(id==='q-ty'){S.type=v;newQ();vQuiz()}if(id==='q-src'){st.cfg.src=v;save();newQ();vQuiz()}
+  if(id==='a-file'&&t.files[0])readFile(t.files[0]).catch(er=>{S.msg='✕ '+er.message;vApi()});
+  if(id==='a-url'){st.cfg.url=v.trim();save();arm()}if(id==='a-every'){st.cfg.every=+v;save();arm()}});
+const tip=$('tip');document.addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-tip]');tip.hidden=!el;if(el){tip.textContent=el.dataset.tip;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+14)+'px'}});
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>Object.values(maps).forEach(m=>m.invalidateSize()),200));
+setMonths();
+for(const t of location.hash.slice(1).split('&')){const[k,v]=t.split('=');if(['quiz','uni','api'].includes(k)){S.tab=k;if(k==='uni'&&v)S.uf=v}if(k==='offline')S.base='offline';if(k==='lang')S.lang=v;if(k==='o'&&byCode[v]!=null)S.sel=byCode[v];if(k==='reg')S.reg=v;if(k==='geo')S.mode='geo';if(k==='dim')S.dim=v;if(k==='color')S.color=v;if(k==='demo')S.wantDemo=1}
+newQ();if(S.wantDemo&&!st.demo)demo();render();arm();if(st.cfg.url)pull();if(S.sel!=null&&maps.d)maps.d.setView([D.o[S.sel][11],D.o[S.sel][12]],11);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巴西加班费练习</title>
+<meta name="claude:search" content="A practice quiz for professional payroll staff calculating Brazilian overtime pay. Each question places an employee at a sorting center on a map of Brazil and applies that state's union (CCT) rules: overtime tiers, night premium, hour bank, meal allowance, hazard and unhealthy-work premiums. Answers are checked against fixed formulas with step-by-step solutions and optional AI scenarios. Trilingual Chinese, English and Portuguese, dark plum layout with a union map, rules sheet, mistake notebook and settings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--p:#251729;--p2:#2f1e35;--l:#43304c;--ink:#fff;--mut:#cdbcd9;--rose:#ff8fa3;--dusk:#8f7aa8;--deep:#140b18}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font:300 clamp(32px,5vw,50px)/1.05 "Inter Tight",Inter,"PingFang SC","Microsoft YaHei",sans-serif;margin:0}
+h2{font:500 21px/1.25 "Inter Tight",Inter,"PingFang SC","Microsoft YaHei",sans-serif;margin:0 0 12px}
+h3{font:600 16px/1.3 Inter,"PingFang SC",sans-serif;margin:14px 0 6px}
+.sub{color:var(--mut);margin:8px 0 0;max-width:66ch}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--l);background:var(--p2);cursor:pointer}
+button:hover{border-color:var(--dusk)}
+button.pri{background:var(--rose);border-color:var(--rose);color:#1a0f1f;font-weight:600}
+button[aria-pressed=true]{background:var(--dusk);border-color:var(--dusk);color:#1a0f1f;font-weight:600}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--l);background:var(--deep)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{border-bottom:1px solid var(--l);padding-inline:max(4vw,16px)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;color:var(--mut);flex:none}
+nav button[aria-current=true]{color:var(--ink);border-bottom-color:var(--rose)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:clamp(16px,2.5vw,26px)}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--p2);color:var(--mut);font-size:14px}
+.chip.hot{background:var(--rose);color:#1a0f1f;font-weight:600}
+.q{font-size:18px;line-height:1.55;margin:14px 0 16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 18px}
+.facts div{background:var(--deep);border-radius:10px;padding:10px 12px}
+.facts span{display:block;color:var(--mut);font-size:13px}
+.facts b{font:500 19px/1.3 "Inter Tight",Inter,sans-serif}
+.ans{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ans label{color:var(--mut)}
+.ans input{width:200px;font-size:20px}
+.res{margin-top:18px;border-top:1px solid var(--l);padding-top:16px}
+.badge{display:inline-block;padding:4px 12px;border-radius:8px;font-weight:600}
+.okb{background:var(--dusk);color:#1a0f1f}.nob{background:var(--rose);color:#1a0f1f}
+.big{font:300 clamp(30px,4vw,44px)/1.1 "Inter Tight",Inter,sans-serif;color:var(--rose)}
+ol.steps{padding-left:22px;margin:12px 0}
+ol.steps li{margin:7px 0}
+ol.steps code{background:var(--deep);padding:1px 6px;border-radius:6px;font:15px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.ai{white-space:pre-wrap;background:var(--deep);border-left:3px solid var(--dusk);padding:12px 14px;border-radius:8px;margin-top:12px}
+.muted{color:var(--mut);font-size:14px}
+.map svg{width:100%;height:auto;display:block}
+.map path{fill:#3d2a46;stroke:var(--bg);stroke-width:2;cursor:pointer}
+.map path:hover{fill:#56405f}
+.map path.on{fill:var(--rose)}
+.map path.sp{fill:#5b3f6b}
+.map circle.c{fill:var(--dusk);stroke:var(--bg);stroke-width:1.5}
+.map circle.me{fill:#fff;stroke:var(--rose);stroke-width:6}
+.map text{fill:var(--mut);font:600 15px Inter,sans-serif;text-anchor:middle;pointer-events:none}
+.map text.big{fill:#fff;font-size:34px;paint-order:stroke;stroke:var(--bg);stroke-width:6}
+.kv{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;margin:10px 0;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.kv dd b{color:var(--rose)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mut);min-height:32px}
+details p{white-space:pre-wrap;font-size:14px;background:var(--deep);padding:10px;border-radius:8px}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;margin-top:20px}
+@media(max-width:900px){.stats{grid-template-columns:minmax(0,1fr)}}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat div b{display:block;font:300 34px/1.1 "Inter Tight",Inter,sans-serif}
+.stat div span{color:var(--mut);font-size:13px}
+.bars{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 20px}
+.bar .t{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.bar .tr{height:8px;background:var(--deep);border-radius:4px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--rose)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.rules .f{font:500 17px/1.5 "Inter Tight",Inter,"PingFang SC",sans-serif;color:var(--rose);margin:8px 0}
+.rules p{margin:6px 0}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.profs{display:grid;gap:14px}
+.list{display:grid;gap:10px}
+.item{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--p);border:1px solid var(--l);border-radius:12px;padding:12px 16px}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.set label{display:grid;gap:6px;color:var(--mut)}
+.chk{display:flex!important;align-items:center;gap:10px}
+.chk input{width:22px;height:22px;min-height:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--l);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+tr.sel td{background:var(--p2)}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1 id="ttl">巴西加班费练习</h1><p class="sub" id="sub"></p></div>
+  <div class="row" role="group" aria-label="Language">
+    <button id="l-zh" data-l="zh">中文</button><button id="l-en" data-l="en">EN</button><button id="l-pt" data-l="pt">PT</button>
+  </div>
+</div></header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<main class="band"><div class="wrap" id="view"></div></main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const D=JSON.parse($('data').textContent);
+const KEY='he-quiz-v1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){store={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+store.cfg=Object.assign({src:'cct',he:50,he2:100,not:20,interSal:true,sm:1621},store.cfg||{});
+store.stats=store.stats||{};store.wrong=store.wrong||[];store.streak=store.streak||0;
+let S={lang:store.lang||'zh',tab:'practice',type:'all',uf:'all',q:null,input:'',done:null,story:'',ai:'',ask:'',askA:'',mapUF:'SP'};
+let sample=null,busy=false,resetArm=false;
+
+const MON={JANEIRO:[1,'January'],FEVEREIRO:[2,'February'],'MARÇO':[3,'March'],ABRIL:[4,'April'],MAIO:[5,'May'],JUNHO:[6,'June'],JULHO:[7,'July'],AGOSTO:[8,'August'],SETEMBRO:[9,'September'],OUTUBRO:[10,'October'],NOVEMBRO:[11,'November'],DEZEMBRO:[12,'December']};
+
+const T={
+zh:{ttl:'巴西加班费练习',sub:'每道题都把员工放到一个真实的分拣中心，按所在州的工会（CCT）规则出题。按固定公式判分，附逐步解析；AI 可以改写成情景题或讲解错因。',
+tabs:{practice:'练习',map:'工会地图',rules:'规则速查',wrong:'错题本',settings:'设置'},
+all:'全部随机',allUF:'全部州',type:'题型',area:'地区',submit:'提交',next:'下一题',show:'看解析',story:'AI 情景题',explain:'AI 讲解',
+your:'你的答案（R$）',correct:'正确',close:'接近（四舍五入误差内）',wrongA:'不对',ansIs:'正确答案',
+steps:'计算步骤',answered:'已答',acc:'正确率',streak:'连对',byType:'各题型正确率',none:'还没有错题。',
+redo:'重做',clear:'清空错题本',you:'你答',lvl:'难度',drill:'错题类型加练',where:'这个人在哪',
+nan:'请输入数字，例如 123,45 或 123.45',thinking:'AI 思考中…',aiOff:'AI 当前不可用，解析步骤照常显示。',
+tol:'判分容差：±R$ 0,05 或 ±0,5%（取较大者），允许中间步骤四舍五入。',
+lawMode:'当前按法定最低标准出题（设置里可切换为工会规则）。',
+cfgSrc:'比例来源',srcCct:'工会规则表（按所在州）',srcLaw:'法定最低标准（下面的比例）',cfgSm:'最低工资 R$（有害津贴基数）',
+cfgHe:'一般加班补贴 %',cfgHe2:'周日/节假日加班补贴 %',cfgNot:'夜班补贴 %',cfgInter:'Interjornada 按工资性处理（计入 DSR）',
+cfgNote:'2026 年最低工资 R$ 1.621（Decreto 12.797/2025）；2027-01-01 起为 R$ 1.743。工会规则取自 REGRAS DE PONTO POR SINDICATO 表，实际以最新 CCT 为准。',reset:'重置统计和错题',resetSure:'再点一次确认重置',
+ask:'问 AI 一个规则问题',askBtn:'提问',askPh:'例如：工时银行到期没补休完怎么付？',
+disc:'仅供学习练习。实际以最新 CCT、Protheus/LG 工资项设置和法务口径为准。',
+mapHint:'点击地图上的州查看工会规则。圆点是自营分拣中心；颜色较亮的州有特殊加班、夜班或工时银行规则。',
+centers:'该州自营中心',noCenter:'该州没有自营中心数据',tbl:'各州规则一览',
+names:{hora:'时薪（含津贴）',he50:'一般加班',he100:'周日/节假日加班',bank:'工时银行到期结算',split:'工时银行对半规则',inter:'Interjornada 少休',intra:'吃饭时间不足',ar:'加班餐补',dsr:'DSR 反射',night:'夜间加班',combo:'综合题'},
+f:{sal:'月薪',div:'除数',ad:'津贴',adN:'无',peri:'危险津贴 30%（基本工资）',ins:g=>`有害津贴 ${g}%（最低工资）`,sm:'最低工资',h:'加班小时',days:'每天加班',h1:'一般加班小时',h2:'周日/节假日加班小时',bh:'工时银行正余额',end:'第 1 天下班',start:'第 2 天上班',month:'月份',amt:'当月加班类合计',du:'工作日（含周六）',df:'周日 + 节假日',from:'夜间加班开始',to:'夜间加班结束',work:'当天工作时长',pause:'实际吃饭休息',bm:'结算月'},
+u:{unions:'工会',prof:'打卡规则',punch:'打卡次数',p2:'2 次（上下班，午休自动扣）',p4:'4 次（上班、午休出、午休回、下班）',he:'一般加班',hed:'周日/节假日',not:'夜班补贴',bh:'工时银行',bm:'结算月',bhr:'工时银行规则',ar:'加班餐补',drv:'司机',orig:'CCT 原文（葡语）',office:'行政 OFFICE',oper:'操作 OPERAÇÃO'},
+bh:{none:'不适用：加班当月发工资',every:n=>`CCT 规定，每 ${n} 个月结算`,need:'CCT 未规定，需单独签工时银行协议',act:n=>`集体协议，${n} 个月`,split:'；每天加班一半进工时银行、一半当月发',lim:'；上限 150 小时，超出当月发',rule:'工作日加班进工时银行；周日/节假日加班当月按 100% 发'},
+heD:{flat:r=>`${r}%`,mon:(l,r,r2)=>`每月前 ${l} 小时 ${r}%，超出部分 ${r2}%`,day:(l,r,r2)=>`每天前 ${l} 小时 ${r}%，之后 ${r2}%`},
+arD:(l,v)=>`当天加班超过 ${l} 小时，发 R$ ${v}`,drvD:'7 月 25 日（司机节）上班的司机付双倍',
+p:{hora:R=>'计算该员工的时薪（valor hora）。注意津贴要并入计算基数。',
+he50:R=>`计算该员工当月一般加班费（工会规则：${R.heTxt}）。`,
+he100:R=>`员工在周日或节假日上班且没有补休，计算这部分加班费（${pc(R.hed)}）。`,
+bank:R=>`这是行政岗，加班进工时银行。到结算月仍有正余额，按加班结算（${pc(R.r)}）。计算结算金额。`,
+split:R=>`这是行政岗。该州 CCT 规定：每天加班一半进工时银行、一半当月发（${pc(R.r)}）。计算本月工资单上应发的加班费。`,
+inter:R=>`员工两个班之间没有休够 11 小时。计算少休部分应付的金额（按 ${pc(R.r)} 加班）。`,
+intra:R=>`员工当天工作超过 6 小时，吃饭休息不足 1 小时。计算少休部分应付的金额（按 ${pc(R.r)} 加班；补偿性，不计入 DSR）。`,
+ar:R=>`该州 CCT 规定：${R.arTxt}。根据本月每天的加班时长，计算应发的加班餐补合计。`,
+dsr:R=>'已知当月加班类工资合计，计算 DSR 反射（DSR s/ HE）。',
+night:R=>`员工在夜间（22:00–05:00 内）加班。计算这段夜间加班费：夜班补贴 ${pc(R.not)} 与加班补贴 ${pc(R.r)} 叠加，夜间 1 小时按 52 分 30 秒计。`,
+combo:R=>`计算当月加班相关合计：一般加班（${R.heTxt}）+ 周日/节假日加班（${pc(R.hed)}）+ interjornada 少休 + 吃饭时间不足 + DSR 反射。Interjornada ${R.interSal?'计入':'不计入'} DSR；吃饭时间不足不计入 DSR。`},
+s:{rule:'适用规则',base:'计算基数',hora:'时薪 = 基数 ÷ 除数',he50:'一般加班费',tier1:'档内小时',tier2:'超档小时',he100:'周日/节假日加班费',bank:'工时银行结算',half:'一半进银行、一半当月发',paid:'本月应发',rest:'实际休息时间',short:'少休时间 = 11h − 实际休息',inter:'Interjornada 补偿',intraShort:'少休时间 = 60 分钟 − 实际休息',intra:'吃饭时间不足补偿',arDays:'符合条件的天数',ar:'加班餐补合计',days:'当月工作日 / 周日+节假日',dsrBase:'DSR 基数（加班类合计）',dsr:'DSR = 基数 ÷ 工作日 × 周日节假日',nh:'夜间小时 = 分钟 ÷ 52,5',night:'夜间加班费',total:'合计'},
+rules:[
+['时薪 valor hora','（月薪 + 经常性津贴）÷ 除数','除数：周 44 小时 → 220；40 小时 → 200；36 小时 → 180。危险津贴、有害津贴、夜班补贴等经常性津贴都要并入基数。','CLT art. 64；Súmula 264、132 TST；OJ 47 SDI-1','R$ 2.200 ÷ 220 = R$ 10,00'],
+['危险津贴 periculosidade','基本工资 × 30%','易燃物、爆炸物、电力、抢劫或暴力风险（保安）、骑摩托车工作。要有鉴定报告；不能与有害津贴叠加。','CLT art. 193；NR-16；Súmula 364','R$ 2.000 → 津贴 R$ 600 → 时薪 = 2.600 ÷ 220'],
+['有害津贴 insalubridade','最低工资 × 10% / 20% / 40%','噪音、高温、低温、化学品、生物因素（垃圾、公共厕所保洁为 40%）等。防护用品能消除危害时不给；不能与危险津贴叠加。','CLT art. 189–192；NR-15；Súmula 448','20% × R$ 1.621 = R$ 324,20'],
+['一般加班 / 周日节假日加班','时薪 × 小时 × (1 + 比例)','法定至少 50%，周日或节假日无补休付双倍。工会规则可能更高，或分档：如 SP 部分城市每月前 30 小时 50%、超出 75%；PE 每天前 2 小时 50%、之后 100%。','CF art. 7º XVI；CLT art. 59；Súmula 146 TST','10 × 8h × 1,5 = R$ 120'],
+['Interjornada 隔日休息不足','(11h − 实际休息) × 时薪 × (1 + 比例)','两个班之间至少连续休 11 小时；与周休叠加时至少 35 小时。少休的小时按加班付。','CLT art. 66；OJ 355 SDI-1；Súmula 110 TST','22:00 → 06:00 休 8h，少 3h：3 × 10 × 1,5 = R$ 45'],
+['Intrajornada 吃饭时间不足','(60 分钟 − 实际休息) ÷ 60 × 时薪 × 1,5','工作超过 6 小时至少休 1 小时（4–6 小时至少 15 分钟）。只付少休部分；2017 年后为补偿性，不计入 DSR、13 薪、FGTS。','CLT art. 71 caput、§4º','只休 30 分钟：0,5h × 10 × 1,5 = R$ 7,50'],
+['DSR 反射（休息日补偿）','加班类合计 ÷ 工作日 × 周日和节假日','经常性加班要反映到带薪周休日。工作日按惯例包含周六。','Lei 605/49 art. 7º；Súmula 172 TST；TST IRR Tema 9（2023）','R$ 1.000 ÷ 25 × 5 = R$ 200'],
+['夜间加班','时薪 × (分钟 ÷ 52,5) × (1 + 夜班%) × (1 + 加班%)','22:00–05:00 为夜间，法定至少 20%（CE、MS 为 30%，RS Pelotas 为 40%）；夜间 1 小时 = 52 分 30 秒。','CLT art. 73；OJ 97 SDI-1','22:00–24:00 = 120 分钟 = 2,2857 夜间小时'],
+['工时银行','行政岗加班进银行，到结算月未补休的余额按加班付','多数州 OFFICE 配置用工时银行，周期 2、3 或 6 个月；GO、MG 是一半进银行、一半当月发。操作岗（OPERAÇÃO）不用工时银行，加班当月发。','CLT art. 59 §§2º、3º、5º、6º；各州 CCT','20h × 10 × 1,5 = R$ 300'],
+['待命 sobreaviso','待命小时 × 时薪 × 1/3','员工远程随时待命、行动受限时，按正常时薪的 1/3 付。','CLT art. 244 §2º；Súmula 428 TST','24h × 10 ÷ 3 = R$ 80']]},
+en:{ttl:'Brazil overtime pay practice',sub:'Each question puts an employee at a real sorting center and applies that state\'s union (CCT) rules. Graded against fixed formulas with step-by-step solutions; AI can write a scenario or explain the mistake.',
+tabs:{practice:'Practice',map:'Union map',rules:'Rules sheet',wrong:'Mistakes',settings:'Settings'},
+all:'All, random',allUF:'All states',type:'Question type',area:'State',submit:'Submit',next:'Next',show:'Show solution',story:'AI scenario',explain:'AI explanation',
+your:'Your answer (R$)',correct:'Correct',close:'Close enough (rounding)',wrongA:'Not right',ansIs:'Correct answer',
+steps:'Steps',answered:'Answered',acc:'Accuracy',streak:'Streak',byType:'Accuracy by type',none:'No mistakes yet.',
+redo:'Redo',clear:'Clear mistakes',you:'You answered',lvl:'Level',drill:'Drill on a past mistake type',where:'Where this person works',
+nan:'Enter a number, e.g. 123,45 or 123.45',thinking:'AI is thinking…',aiOff:'AI is unavailable right now; the steps still show.',
+tol:'Tolerance: ±R$ 0.05 or ±0.5% (whichever is larger), so rounding in between is fine.',
+lawMode:'Questions use the legal minimums now (switch to union rules in Settings).',
+cfgSrc:'Rate source',srcCct:'Union rules table (by state)',srcLaw:'Legal minimums (rates below)',cfgSm:'Minimum wage R$ (unhealthy-work base)',
+cfgHe:'Regular overtime premium %',cfgHe2:'Sunday/holiday premium %',cfgNot:'Night premium %',cfgInter:'Treat interjornada as salary (include in DSR)',
+cfgNote:'2026 minimum wage R$ 1,621 (Decreto 12.797/2025); R$ 1,743 from 2027-01-01. Union rules come from the REGRAS DE PONTO POR SINDICATO sheet; the latest CCT prevails.',reset:'Reset stats and mistakes',resetSure:'Click again to confirm',
+ask:'Ask AI a rules question',askBtn:'Ask',askPh:'e.g. How is an unused hour-bank balance paid?',
+disc:'For study only. In practice follow the latest CCT, the Protheus/LG pay-item setup and legal guidance.',
+mapHint:'Click a state to see its union rules. Dots are company-run sorting centers; brighter states have special overtime, night or hour-bank rules.',
+centers:'Company-run centers in this state',noCenter:'No company-run center data for this state',tbl:'All states at a glance',
+names:{hora:'Hourly rate (with premiums)',he50:'Regular overtime',he100:'Sunday/holiday overtime',bank:'Hour-bank settlement',split:'Hour-bank half rule',inter:'Interjornada shortfall',intra:'Short meal break',ar:'Overtime meal allowance',dsr:'DSR reflex',night:'Night overtime',combo:'Combined'},
+f:{sal:'Monthly salary',div:'Divisor',ad:'Premium',adN:'None',peri:'Hazard pay 30% (base salary)',ins:g=>`Unhealthy-work ${g}% (minimum wage)`,sm:'Minimum wage',h:'Overtime hours',days:'Overtime per day',h1:'Regular OT hours',h2:'Sunday/holiday OT hours',bh:'Hour-bank balance',end:'Day 1 clock-out',start:'Day 2 clock-in',month:'Month',amt:'Month overtime total',du:'Working days (incl. Sat)',df:'Sundays + holidays',from:'Night OT start',to:'Night OT end',work:'Hours worked that day',pause:'Actual meal break',bm:'Settlement months'},
+u:{unions:'Union',prof:'Time-clock profile',punch:'Punches',p2:'2 (in and out, lunch auto-deducted)',p4:'4 (in, lunch out, lunch in, out)',he:'Regular overtime',hed:'Sunday/holiday',not:'Night premium',bh:'Hour bank',bm:'Settlement months',bhr:'Hour-bank rule',ar:'Overtime meal allowance',drv:'Drivers',orig:'CCT original text (Portuguese)',office:'Office',oper:'Operations'},
+bh:{none:'Not used: overtime is paid in the month',every:n=>`Set by CCT, settled every ${n} months`,need:'Not in CCT; needs a separate hour-bank agreement',act:n=>`Collective agreement, ${n} months`,split:'; half of daily overtime goes to the bank, half is paid in the month',lim:'; capped at 150 h, excess paid in the month',rule:'Weekday overtime goes to the bank; Sunday/holiday overtime is paid in the month at 100%'},
+heD:{flat:r=>`${r}%`,mon:(l,r,r2)=>`First ${l} h a month at ${r}%, above that ${r2}%`,day:(l,r,r2)=>`First ${l} h a day at ${r}%, after that ${r2}%`},
+arD:(l,v)=>`More than ${l} h of overtime in a day pays R$ ${v}`,drvD:'Drivers working on 25 July (Drivers\' Day) are paid double',
+p:{hora:R=>'Work out this employee\'s hourly rate (valor hora). Premiums go into the base.',
+he50:R=>`Work out this month's regular overtime pay (union rule: ${R.heTxt}).`,
+he100:R=>`The employee worked on a Sunday or holiday with no day off in lieu. Work out that pay (${pc(R.hed)}).`,
+bank:R=>`This is an office role; overtime goes to the hour bank. In the settlement month a positive balance remains and is paid as overtime (${pc(R.r)}). Work out the payout.`,
+split:R=>`This is an office role. The state's CCT says half of each day's overtime goes to the bank and half is paid in the month (${pc(R.r)}). Work out the overtime on this month's payslip.`,
+inter:R=>`The employee rested less than 11 hours between two shifts. Work out the pay owed for the missing rest (as ${pc(R.r)} overtime).`,
+intra:R=>`The employee worked more than 6 hours but took less than a 1-hour meal break. Work out the pay owed (as ${pc(R.r)} overtime; indemnity, not in DSR).`,
+ar:R=>`The state's CCT says: ${R.arTxt}. From each day's overtime this month, work out the total meal allowance.`,
+dsr:R=>'Given the month\'s overtime total, work out the DSR reflex (DSR s/ HE).',
+night:R=>`The employee worked overtime at night (within 22:00–05:00). Work out the pay: night premium ${pc(R.not)} stacked with overtime ${pc(R.r)}, and one night hour lasts 52 min 30 s.`,
+combo:R=>`Work out the month's total: regular OT (${R.heTxt}) + Sunday/holiday OT (${pc(R.hed)}) + interjornada + short meal break + DSR reflex. Interjornada is ${R.interSal?'included in':'excluded from'} DSR; the meal-break pay is not in DSR.`},
+s:{rule:'Rule applied',base:'Base',hora:'Hourly rate = base ÷ divisor',he50:'Regular overtime',tier1:'Hours in first tier',tier2:'Hours above tier',he100:'Sunday/holiday overtime',bank:'Hour-bank payout',half:'Half to bank, half paid',paid:'Paid this month',rest:'Actual rest',short:'Shortfall = 11h − rest',inter:'Interjornada pay',intraShort:'Missing break = 60 min − actual break',intra:'Meal-break pay',arDays:'Qualifying days',ar:'Meal allowance total',days:'Working days / Sundays+holidays',dsrBase:'DSR base (overtime total)',dsr:'DSR = base ÷ working days × Sundays+holidays',nh:'Night hours = minutes ÷ 52.5',night:'Night overtime',total:'Total'},
+rules:[
+['Hourly rate','(Salary + regular premiums) ÷ divisor','Divisor: 44 h/week → 220; 40 h → 200; 36 h → 180. Hazard, unhealthy-work and night premiums go into the base.','CLT art. 64; Súmula 264, 132 TST; OJ 47 SDI-1','R$ 2,200 ÷ 220 = R$ 10.00'],
+['Hazard pay (periculosidade)','Base salary × 30%','Flammables, explosives, electricity, robbery or violence risk (security), motorcycle work. Needs a technical report; cannot stack with unhealthy-work pay.','CLT art. 193; NR-16; Súmula 364','R$ 2,000 → R$ 600 → rate = 2,600 ÷ 220'],
+['Unhealthy-work pay (insalubridade)','Minimum wage × 10% / 20% / 40%','Noise, heat, cold, chemicals, biological agents (rubbish, public toilet cleaning at 40%). None if protective equipment removes the risk; cannot stack with hazard pay.','CLT art. 189–192; NR-15; Súmula 448','20% × R$ 1,621 = R$ 324.20'],
+['Regular / Sunday-holiday overtime','Rate × hours × (1 + premium)','At least 50% by law; Sunday or holiday work with no day off in lieu is double. Unions may set more or tiers: some SP cities pay 50% for the first 30 h a month, then 75%; PE pays 50% for the first 2 h a day, then 100%.','CF art. 7º XVI; CLT art. 59; Súmula 146 TST','10 × 8h × 1.5 = R$ 120'],
+['Interjornada (rest between shifts)','(11h − actual rest) × rate × (1 + premium)','At least 11 consecutive hours off between shifts; 35 h next to the weekly rest. Missing hours are paid as overtime.','CLT art. 66; OJ 355 SDI-1; Súmula 110 TST','22:00 → 06:00 is 8h, 3h short: 3 × 10 × 1.5 = R$ 45'],
+['Intrajornada (meal break)','(60 min − actual break) ÷ 60 × rate × 1.5','Over 6 hours needs a 1-hour break (15 min for 4–6 h). Only the missing part is paid; since 2017 it is an indemnity with no DSR, 13th or FGTS reflex.','CLT art. 71 caput, §4º','30-min break: 0.5h × 10 × 1.5 = R$ 7.50'],
+['DSR reflex (paid weekly rest)','Overtime total ÷ working days × Sundays and holidays','Habitual overtime flows into the paid weekly rest. Working days usually include Saturdays.','Lei 605/49 art. 7º; Súmula 172 TST; TST IRR Tema 9 (2023)','R$ 1,000 ÷ 25 × 5 = R$ 200'],
+['Night overtime','Rate × (minutes ÷ 52.5) × (1 + night%) × (1 + OT%)','22:00–05:00 is night, at least 20% by law (30% in CE and MS, 40% in RS Pelotas); one night hour is 52 min 30 s.','CLT art. 73; OJ 97 SDI-1','22:00–24:00 = 120 min = 2.2857 night hours'],
+['Hour bank','Office overtime goes to the bank; unused balance at settlement is paid as overtime','Most OFFICE profiles use an hour bank settled every 2, 3 or 6 months; GO and MG bank half and pay half. OPERATIONS profiles pay overtime in the month.','CLT art. 59 §§2º, 3º, 5º, 6º; state CCTs','20h × 10 × 1.5 = R$ 300'],
+['On-call (sobreaviso)','On-call hours × rate × 1/3','Reachable and restricted off-site: one third of the normal rate per hour.','CLT art. 244 §2º; Súmula 428 TST','24h × 10 ÷ 3 = R$ 80']]},
+pt:{ttl:'Treino de horas extras',sub:'Cada questão coloca um empregado num centro de distribuição real e aplica as regras do sindicato (CCT) do estado. Correção por fórmulas fixas, com resolução passo a passo; a IA pode criar um caso prático ou explicar o erro.',
+tabs:{practice:'Praticar',map:'Mapa sindical',rules:'Regras',wrong:'Erros',settings:'Configurações'},
+all:'Todas, aleatório',allUF:'Todos os estados',type:'Tipo de questão',area:'Estado',submit:'Responder',next:'Próxima',show:'Ver resolução',story:'Caso prático (IA)',explain:'Explicação (IA)',
+your:'Sua resposta (R$)',correct:'Correto',close:'Quase (arredondamento)',wrongA:'Incorreto',ansIs:'Resposta correta',
+steps:'Passos',answered:'Respondidas',acc:'Acertos',streak:'Sequência',byType:'Acertos por tipo',none:'Nenhum erro ainda.',
+redo:'Refazer',clear:'Limpar erros',you:'Você respondeu',lvl:'Nível',drill:'Reforço de tipo errado',where:'Onde este empregado trabalha',
+nan:'Digite um número, ex. 123,45 ou 123.45',thinking:'IA pensando…',aiOff:'IA indisponível agora; os passos continuam aparecendo.',
+tol:'Tolerância: ±R$ 0,05 ou ±0,5% (o maior), para aceitar arredondamentos intermediários.',
+lawMode:'As questões usam os mínimos legais agora (troque para regras sindicais em Configurações).',
+cfgSrc:'Origem dos percentuais',srcCct:'Tabela de regras sindicais (por estado)',srcLaw:'Mínimos legais (percentuais abaixo)',cfgSm:'Salário mínimo R$ (base da insalubridade)',
+cfgHe:'Adicional de HE %',cfgHe2:'Adicional domingo/feriado %',cfgNot:'Adicional noturno %',cfgInter:'Interjornada com natureza salarial (reflete no DSR)',
+cfgNote:'Salário mínimo 2026: R$ 1.621 (Decreto 12.797/2025); a partir de 01/01/2027: R$ 1.743. Regras sindicais da planilha REGRAS DE PONTO POR SINDICATO; vale sempre a CCT vigente.',reset:'Zerar estatísticas e erros',resetSure:'Clique de novo para confirmar',
+ask:'Pergunte uma regra à IA',askBtn:'Perguntar',askPh:'ex. Como pagar o saldo do banco de horas não compensado?',
+disc:'Apenas para estudo. Na prática, siga a CCT vigente, a configuração das verbas no Protheus/LG e o jurídico.',
+mapHint:'Clique num estado para ver as regras do sindicato. Pontos são centros próprios; estados mais claros têm regras especiais de HE, noturno ou banco de horas.',
+centers:'Centros próprios no estado',noCenter:'Sem dados de centro próprio neste estado',tbl:'Resumo por estado',
+names:{hora:'Valor hora (com adicionais)',he50:'HE comum',he100:'HE domingo/feriado',bank:'Acerto do banco de horas',split:'Banco de horas 50/50',inter:'Interjornada',intra:'Intrajornada',ar:'Auxílio refeição por HE',dsr:'Reflexo no DSR',night:'HE noturna',combo:'Combinada'},
+f:{sal:'Salário',div:'Divisor',ad:'Adicional',adN:'Nenhum',peri:'Periculosidade 30% (salário base)',ins:g=>`Insalubridade ${g}% (salário mínimo)`,sm:'Salário mínimo',h:'Horas extras',days:'HE por dia',h1:'HE comuns',h2:'HE domingo/feriado',bh:'Saldo do banco',end:'Saída dia 1',start:'Entrada dia 2',month:'Mês',amt:'Total de HE no mês',du:'Dias úteis (c/ sábado)',df:'Domingos + feriados',from:'Início HE noturna',to:'Fim HE noturna',work:'Jornada do dia',pause:'Intervalo efetivo',bm:'Meses de acerto'},
+u:{unions:'Sindicato',prof:'Perfil de ponto',punch:'Registros',p2:'2 (entrada e saída, almoço automático)',p4:'4 (entrada, saída e retorno do intervalo, saída)',he:'HE dia de trabalho',hed:'Domingo/feriado',not:'Adicional noturno',bh:'Banco de horas',bm:'Meses de acerto',bhr:'Regra do banco',ar:'Auxílio refeição por HE',drv:'Motoristas',orig:'Texto original da CCT',office:'Office',oper:'Operação'},
+bh:{none:'Não se aplica: HE paga no mês',every:n=>`Previsto em CCT, acerto a cada ${n} meses`,need:'Não previsto em CCT; necessário acordo de banco de horas',act:n=>`Acordo coletivo, ${n} meses`,split:'; 50% das HE diárias vão ao banco e 50% são pagas em folha',lim:'; limite de 150 h, excedente pago em folha',rule:'HE em dias normais vão ao banco; HE em DSR e feriados são pagas em folha com 100%'},
+heD:{flat:r=>`${r}%`,mon:(l,r,r2)=>`${r}% até ${l} h/mês; acima disso ${r2}%`,day:(l,r,r2)=>`${r}% nas primeiras ${l} h do dia; depois ${r2}%`},
+arD:(l,v)=>`Mais de ${l} h extras no dia dá direito a R$ ${v}`,drvD:'Motoristas que trabalharem em 25 de julho (Dia do Rodoviário) recebem em dobro',
+p:{hora:R=>'Calcule o valor hora deste empregado. Os adicionais integram a base.',
+he50:R=>`Calcule as HE comuns do mês (regra sindical: ${R.heTxt}).`,
+he100:R=>`O empregado trabalhou em domingo ou feriado sem folga compensatória. Calcule esse valor (${pc(R.hed)}).`,
+bank:R=>`Cargo administrativo; as HE vão ao banco de horas. No mês de acerto sobrou saldo positivo, pago como HE (${pc(R.r)}). Calcule o pagamento.`,
+split:R=>`Cargo administrativo. A CCT do estado prevê que 50% das HE diárias vão ao banco e 50% são pagas em folha (${pc(R.r)}). Calcule as HE pagas na folha deste mês.`,
+inter:R=>`O empregado descansou menos de 11 horas entre duas jornadas. Calcule o valor das horas suprimidas (como HE de ${pc(R.r)}).`,
+intra:R=>`O empregado trabalhou mais de 6 horas com intervalo menor que 1 hora. Calcule o valor do período suprimido (HE de ${pc(R.r)}; indenizatória, sem reflexo no DSR).`,
+ar:R=>`A CCT do estado prevê: ${R.arTxt}. Com as HE de cada dia do mês, calcule o total de auxílio refeição.`,
+dsr:R=>'Dado o total de HE do mês, calcule o reflexo no DSR (DSR s/ HE).',
+night:R=>`O empregado fez HE no período noturno (22:00–05:00). Calcule: adicional noturno de ${pc(R.not)} somado ao de HE de ${pc(R.r)}, com hora noturna de 52min30s.`,
+combo:R=>`Calcule o total do mês: HE comum (${R.heTxt}) + HE domingo/feriado (${pc(R.hed)}) + interjornada + intrajornada + reflexo no DSR. A interjornada ${R.interSal?'reflete':'não reflete'} no DSR; a intrajornada não reflete.`},
+s:{rule:'Regra aplicada',base:'Base de cálculo',hora:'Valor hora = base ÷ divisor',he50:'HE comum',tier1:'Horas na primeira faixa',tier2:'Horas acima da faixa',he100:'HE domingo/feriado',bank:'Pagamento do banco',half:'50% ao banco, 50% em folha',paid:'Pago no mês',rest:'Descanso efetivo',short:'Horas suprimidas = 11h − descanso',inter:'Interjornada',intraShort:'Intervalo suprimido = 60 min − intervalo efetivo',intra:'Intrajornada',arDays:'Dias com direito',ar:'Total de auxílio refeição',days:'Dias úteis / domingos+feriados',dsrBase:'Base do DSR (total de HE)',dsr:'DSR = base ÷ dias úteis × domingos e feriados',nh:'Horas noturnas = minutos ÷ 52,5',night:'HE noturna',total:'Total'},
+rules:[
+['Valor hora','(Salário + adicionais habituais) ÷ divisor','Divisor: 44 h/semana → 220; 40 h → 200; 36 h → 180. Periculosidade, insalubridade e adicional noturno integram a base.','CLT art. 64; Súmulas 264 e 132 do TST; OJ 47 SDI-1','R$ 2.200 ÷ 220 = R$ 10,00'],
+['Periculosidade','Salário base × 30%','Inflamáveis, explosivos, energia elétrica, roubo ou violência (vigilância), motocicleta. Exige laudo; não acumula com insalubridade.','CLT art. 193; NR-16; Súmula 364','R$ 2.000 → R$ 600 → valor hora = 2.600 ÷ 220'],
+['Insalubridade','Salário mínimo × 10% / 20% / 40%','Ruído, calor, frio, agentes químicos e biológicos (lixo, limpeza de banheiros de uso coletivo em grau máximo). Afastada se o EPI neutraliza; não acumula com periculosidade.','CLT arts. 189–192; NR-15; Súmula 448','20% × R$ 1.621 = R$ 324,20'],
+['HE comum / domingo e feriado','Valor hora × horas × (1 + adicional)','Mínimo legal de 50%; domingo ou feriado sem folga é em dobro. A CCT pode prever mais ou faixas: em cidades de SP, 50% até 30 h/mês e 75% acima; em PE, 50% nas 2 primeiras horas do dia e 100% depois.','CF art. 7º XVI; CLT art. 59; Súmula 146 TST','10 × 8h × 1,5 = R$ 120'],
+['Interjornada','(11h − descanso efetivo) × valor hora × (1 + adicional)','Mínimo de 11 horas entre jornadas; 35 h somado ao DSR. Horas suprimidas pagas como HE.','CLT art. 66; OJ 355 SDI-1; Súmula 110 TST','22:00 → 06:00: 8h, faltam 3h: 3 × 10 × 1,5 = R$ 45'],
+['Intrajornada','(60 min − intervalo efetivo) ÷ 60 × valor hora × 1,5','Jornada acima de 6 h exige 1 h de intervalo (15 min entre 4 e 6 h). Paga-se só o suprimido; natureza indenizatória desde 2017.','CLT art. 71 caput e §4º','Intervalo de 30 min: 0,5h × 10 × 1,5 = R$ 7,50'],
+['Reflexo no DSR','Total de HE ÷ dias úteis × domingos e feriados','HE habituais refletem no DSR. Dias úteis incluem o sábado.','Lei 605/49 art. 7º; Súmula 172 TST; IRR Tema 9 do TST (2023)','R$ 1.000 ÷ 25 × 5 = R$ 200'],
+['HE noturna','Valor hora × (minutos ÷ 52,5) × (1 + noturno%) × (1 + HE%)','22:00–05:00, mínimo legal de 20% (30% em CE e MS, 40% em RS Pelotas); hora noturna de 52min30s.','CLT art. 73; OJ 97 SDI-1','22:00–24:00 = 120 min = 2,2857 horas noturnas'],
+['Banco de horas','HE do office vão ao banco; saldo não compensado no acerto é pago como HE','A maioria dos perfis OFFICE usa banco com acerto a cada 2, 3 ou 6 meses; GO e MG: 50% ao banco e 50% em folha. Perfis de OPERAÇÃO pagam HE no mês.','CLT art. 59 §§2º, 3º, 5º e 6º; CCTs estaduais','20h × 10 × 1,5 = R$ 300'],
+['Sobreaviso','Horas de sobreaviso × valor hora × 1/3','À distância, aguardando chamado e com liberdade restringida: 1/3 da hora normal.','CLT art. 244 §2º; Súmula 428 TST','24h × 10 ÷ 3 = R$ 80']]}
+};
+const t=()=>T[S.lang];
+const LOC={zh:'zh-CN',en:'en-US',pt:'pt-BR'},LNAME={zh:'简体中文',en:'English',pt:'português do Brasil'};
+const TYPES=['hora','he50','he100','bank','split','inter','intra','ar','dsr','night','combo'];
+const LV={hora:1,he50:1,he100:1,bank:1,split:2,inter:2,intra:2,ar:2,dsr:2,night:2,combo:3};
+const HOL=['1-1','4-3','4-21','5-1','9-7','10-12','11-2','11-15','11-20','12-25'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fn=(n,d=2)=>n.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:d});
+const fm=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f4=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4});
+const pc=r=>fn(r*100)+'%';
+const mu=r=>fn(1+r,2);
+const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[ri(0,a.length-1)];
+const nrm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+function days(m){let du=0,df=0;const n=new Date(2026,m+1,0).getDate();for(let d=1;d<=n;d++){const w=new Date(2026,m,d).getDay();if(w===0||HOL.includes((m+1)+'-'+d))df++;else du++}return[du,df]}
+const mname=m=>new Date(2026,m,1).toLocaleDateString(LOC[S.lang],{month:'long',year:'numeric'});
+const monT=s=>S.lang==='pt'?s:s.split('/').map(x=>{const k=MON[x.trim()];return k?(S.lang==='zh'?k[0]+'月':k[1]):x.trim()}).join(S.lang==='zh'?'、':', ');
+
+/* ---------- union profiles ---------- */
+function profFor(c,office){
+  const ps=D.prof.map((p,i)=>[p,i]).filter(([p])=>p.uf===c.uf&&p.office===office);
+  const city=nrm(c.c);
+  let m=ps.find(([p])=>{const ex=p.name.split(')').slice(1).join(')');return ex.trim()&&nrm(ex).split(',').some(x=>x.trim()===city)});
+  if(!m)m=ps.find(([p])=>!p.name.split(')').slice(1).join('').trim())||ps[0];
+  return m?m[1]:D.prof.findIndex(p=>p.uf===c.uf);
+}
+function heTxt(he){const X=t().heD;if(he.monthly)return X.mon(he.monthly,fn(he.r*100),fn(he.r2*100));if(he.daily)return X.day(he.daily,fn(he.r*100),fn(he.r2*100));return X.flat(fn(he.r*100))}
+function bhTxt(p){const X=t().bh,s=p.bh;if(!s)return X.none;let m=s.match(/A CADA (\d+) MESES/i),o;
+  if(m)o=X.every(m[1]);else if(/NECESSARIO ACORDO/i.test(s))o=X.need;else if(m=s.match(/ACORDO COLETIVO (\d+)/i))o=X.act(m[1]);else o=s;
+  if(p.split)o+=X.split;if(p.bhLim)o+=X.lim;return o}
+function special(p){return p.he.monthly||p.he.daily||p.he.r!==.5||p.not!==.2||p.split}
+function rates(q){
+  const c=store.cfg;
+  if(c.src==='law'||q.pi==null){const he={r:c.he/100};return{r:he.r,he,hed:c.he2/100,not:c.not/100,interSal:c.interSal,heTxt:heTxt(he),law:1}}
+  const p=D.prof[q.pi];
+  return{r:p.he.r,he:p.he,hed:p.hed,not:p.not,interSal:c.interSal,heTxt:heTxt(p.he),arTxt:p.ar?t().arD(fn(p.ar[0]),fn(p.ar[1])):'',p};
+}
+
+/* ---------- questions ---------- */
+function restPair(){let e,s;do{e=ri(80,95)*15;s=ri(20,32)*15}while(1440-e+s>=660||1440-e+s<360);return{end:e,start:s}}
+function place(type){
+  let pool=D.cen.map((c,i)=>i);
+  if(S.uf!=='all'){const f=pool.filter(i=>D.cen[i].uf===S.uf);if(f.length)pool=f}
+  const office=type==='bank'||type==='split';
+  const ok=i=>{const p=D.prof[profFor(D.cen[i],office)];return type==='split'?p.split:type==='ar'?!!p.ar:type==='bank'?!!p.bh&&!p.split:true};
+  let f=pool.filter(ok);if(!f.length)f=D.cen.map((c,i)=>i).filter(ok);if(!f.length)f=pool;
+  const ci=pick(f);return{ci,pi:profFor(D.cen[ci],office),office};
+}
+function gen(type){
+  const p=Object.assign({type,sal:ri(36,120)*50,div:pick([220,220,220,200,180])},place(type));
+  const pr=D.prof[p.pi];
+  if(type!=='dsr'&&type!=='ar'){const k=Math.random();p.ad=k<.25?{k:'peri'}:k<.5?{k:'ins',g:pick([10,20,20,40])}:{k:'none'}}
+  const daysArr=(n,a,b)=>Array.from({length:n},()=>ri(a,b)/2);
+  if(type==='he50'||type==='combo'){
+    if(pr.he.daily&&store.cfg.src==='cct'){p.days=daysArr(ri(4,8),2,8);p.h=p.days.reduce((a,b)=>a+b,0)}
+    else if(pr.he.monthly&&store.cfg.src==='cct')p.h=ri(pr.he.monthly-12,pr.he.monthly+30);
+    else p.h=ri(2,40)/2;
+  }
+  if(type==='he100')p.h=ri(2,16)/2;
+  if(type==='bank'){p.h=ri(4,60)/2;p.bm=pr.months}
+  if(type==='split'){p.h=ri(10,60)}
+  if(type==='inter')Object.assign(p,restPair());
+  if(type==='intra'){p.work=pick([7,7.33,8,8,8.8,9,10]);p.pause=ri(0,11)*5}
+  if(type==='ar')p.days=Array.from({length:ri(8,14)},()=>pick([.5,1,1.5,2,2,2.5,2.5,3,3.5,4]));
+  if(type==='dsr'){delete p.sal;delete p.div;p.month=ri(0,11);p.amt=ri(300,3000)+ri(0,99)/100}
+  if(type==='night'){p.from=pick([1320,1350,1380]);p.dur=pick([60,90,120,150,180,210,240])}
+  if(type==='combo'){p.h2=pick([0,4,6,8,8,10]);Object.assign(p,restPair());p.pause=pick([60,30,40,45,50]);p.month=ri(0,11)}
+  return p;
+}
+function calc(p){
+  const R=rates(p),L=t().s,F=t().f,st=[],sm=store.cfg.sm;
+  if(!R.law)st.push([L.rule,`${p.uf||D.cen[p.ci].uf} · ${D.prof[p.pi].name}`,R.heTxt]);
+  const hourly=()=>{let b=p.sal;const ad=p.ad||(p.peri?{k:'peri'}:{k:'none'});
+    if(ad.k==='peri'){b=p.sal*1.3;st.push([L.base,`${fm(p.sal)} + 30% × ${fm(p.sal)}`,fm(b)])}
+    if(ad.k==='ins'){const a=sm*ad.g/100;b=p.sal+a;st.push([L.base,`${fm(p.sal)} + ${ad.g}% × ${fm(sm)}`,fm(b)])}
+    const h=b/p.div;st.push([L.hora,`${fm(b)} ÷ ${p.div}`,f4(h)]);return h};
+  const ot=(h,hrs,r,lab)=>{const v=h*hrs*(1+r);st.push([lab,`${f4(h)} × ${fn(hrs)}h × ${mu(r)}`,fm(v)]);return v};
+  const reg=(h,hrs)=>{const he=R.he;
+    if(he.monthly){const a=Math.min(hrs,he.monthly),b=Math.max(0,hrs-he.monthly);if(!b)return ot(h,a,he.r,L.he50);
+      const v=h*(a*(1+he.r)+b*(1+he.r2));st.push([L.he50,`${f4(h)} × (${fn(a)}h × ${mu(he.r)} + ${fn(b)}h × ${mu(he.r2)})`,fm(v)]);return v}
+    if(he.daily&&p.days){let a=0,b=0;p.days.forEach(d=>{a+=Math.min(d,he.daily);b+=Math.max(0,d-he.daily)});
+      st.push([L.tier1+' / '+L.tier2,p.days.map(d=>fn(d)+'h').join(' + '),`${fn(a)}h / ${fn(b)}h`]);
+      const v=h*(a*(1+he.r)+b*(1+he.r2));st.push([L.he50,`${f4(h)} × (${fn(a)}h × ${mu(he.r)} + ${fn(b)}h × ${mu(he.r2)})`,fm(v)]);return v}
+    return ot(h,hrs,he.r,L.he50)};
+  const inter=h=>{const r=1440-p.end+p.start,sh=660-r;st.push([L.rest,`${hm(p.end)} → ${hm(p.start)}`,fn(r/60)+'h']);st.push([L.short,`11 − ${fn(r/60)}`,fn(sh/60)+'h']);return ot(h,sh/60,R.r,L.inter)};
+  const intra=h=>{const sh=60-p.pause;st.push([L.intraShort,`60 − ${p.pause}`,sh+' min']);return ot(h,sh/60,R.r,L.intra)};
+  const dsr=base=>{const[du,df]=days(p.month);st.push([L.days,mname(p.month),`${du} / ${df}`]);const v=base/du*df;st.push([L.dsr,`${fm(base)} ÷ ${du} × ${df}`,fm(v)]);return v};
+  let a=0;
+  switch(p.type){
+    case'hora':a=hourly();break;
+    case'he50':a=reg(hourly(),p.h);break;
+    case'he100':a=ot(hourly(),p.h,R.hed,L.he100);break;
+    case'bank':a=ot(hourly(),p.h,R.r,L.bank);break;
+    case'split':{const h=hourly();st.push([L.half,`${fn(p.h)}h ÷ 2`,`${fn(p.h/2)}h / ${fn(p.h/2)}h`]);a=ot(h,p.h/2,R.r,L.paid);break}
+    case'inter':a=inter(hourly());break;
+    case'intra':a=intra(hourly());break;
+    case'ar':{const [lim,val]=D.prof[p.pi].ar;const n=p.days.filter(d=>d>lim).length;st.push([L.arDays,`> ${fn(lim)}h: `+p.days.map(d=>d>lim?`[${fn(d)}]`:fn(d)).join(' '),String(n)]);a=n*val;st.push([L.ar,`${n} × ${fm(val)}`,fm(a)]);break}
+    case'dsr':a=dsr(p.amt);break;
+    case'night':{const h=hourly(),nh=p.dur/52.5;st.push([L.nh,`${p.dur} ÷ 52,5`,fn(nh,4)+'h']);a=h*nh*(1+R.not)*(1+R.r);st.push([L.night,`${f4(h)} × ${fn(nh,4)} × ${mu(R.not)} × ${mu(R.r)}`,fm(a)]);break}
+    case'combo':{const h=hourly(),v1=reg(h,p.h1!=null?p.h1:p.h),v2=p.h2?ot(h,p.h2,R.hed,L.he100):0,vi=inter(h),va=p.pause!=null&&p.pause<60?intra(h):0;
+      const b=v1+v2+(R.interSal?vi:0);st.push([L.dsrBase,[fm(v1),p.h2?fm(v2):'',R.interSal?fm(vi):''].filter(Boolean).join(' + '),fm(b)]);
+      const d=dsr(b);a=v1+v2+vi+va+d;st.push([L.total,[fm(v1),p.h2?fm(v2):'',fm(vi),va?fm(va):'',fm(d)].filter(Boolean).join(' + '),fm(a)]);break}
+  }
+  const k=p.type==='hora'?10000:100;return{a:Math.round(a*k)/k,st};
+}
+function facts(p){
+  const F=t().f,o=[];
+  if(p.sal){o.push([F.sal,fm(p.sal)],[F.div,p.div]);const ad=p.ad||(p.peri?{k:'peri'}:null);
+    if(ad)o.push([F.ad,ad.k==='peri'?F.peri:ad.k==='ins'?F.ins(ad.g):F.adN]);if(ad&&ad.k==='ins')o.push([F.sm,fm(store.cfg.sm)])}
+  if(p.type==='he50'||p.type==='he100'||p.type==='split'){if(p.days)o.push([F.days,p.days.map(d=>fn(d)+'h').join(' · ')]);else o.push([F.h,fn(p.h)+'h'])}
+  if(p.type==='bank'){o.push([F.bh,fn(p.h)+'h']);if(p.bm)o.push([F.bm,monT(p.bm)])}
+  if(p.type==='ar')o.push([F.days,p.days.map(d=>fn(d)+'h').join(' · ')]);
+  if(p.type==='combo'){if(p.days)o.push([F.days,p.days.map(d=>fn(d)+'h').join(' · ')]);else o.push([F.h1,fn(p.h1!=null?p.h1:p.h)+'h']);o.push([F.h2,fn(p.h2)+'h'])}
+  if(p.end!=null)o.push([F.end,hm(p.end)],[F.start,hm(p.start)]);
+  if(p.work!=null)o.push([F.work,hm(Math.round(p.work*60))]);
+  if(p.pause!=null)o.push([F.pause,p.pause+' min']);
+  if(p.type==='dsr')o.push([F.amt,fm(p.amt)]);
+  if(p.month!=null){const[du,df]=days(p.month);o.push([F.month,mname(p.month)],[F.du,du],[F.df,df])}
+  if(p.type==='night')o.push([F.from,hm(p.from)],[F.to,hm(p.from+p.dur)]);
+  return o;
+}
+function parse(s){s=String(s).replace(/R\$|\s/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if((s.match(/\./g)||[]).length>1||/^\d{1,3}\.\d{3}$/.test(s))s=s.replace(/\./g,'');return Number(s)}
+function newQ(){
+  let ty=S.type,drill=false;
+  if(ty==='all'){if(store.wrong.length&&Math.random()<.3){ty=pick(store.wrong).q.type;drill=true}else ty=pick(TYPES)}
+  if(!TYPES.includes(ty))ty='he50';
+  S.q=gen(ty);S.q.drill=drill;S.input='';S.done=null;S.story='';S.ai='';
+}
+function submit(reveal){
+  const u=parse(S.input),{a}=calc(S.q);
+  if(!reveal&&!Number.isFinite(u)){S.done={err:1};return render()}
+  const tol=Math.max(.05,Math.abs(a)*.005),d=reveal?Infinity:Math.abs(u-a);
+  const ok=d<=tol,exact=d<=(S.q.type==='hora'?.0001:.005);
+  S.done={u:reveal?null:u,a,ok,exact};
+  const k=S.q.type,s=store.stats[k]||(store.stats[k]={n:0,ok:0});
+  s.n++;if(ok)s.ok++;store.streak=ok?store.streak+1:0;
+  if(!ok){store.wrong.unshift({q:S.q,u:reveal?null:u,a,at:Date.now()});store.wrong=store.wrong.slice(0,100)}
+  save();render();
+}
+
+/* ---------- map & union card ---------- */
+function mapSVG(sel,me,all){
+  const vb=D.vb.join(' ');
+  const ps=Object.entries(D.geo).map(([uf,d])=>`<path d="${d}" data-uf="${uf}" class="${uf===sel?'on':all&&D.prof.some(p=>p.uf===uf&&special(p))?'sp':''}"><title>${uf}</title></path>`).join('');
+  const dots=D.cen.map((c,i)=>i===me?'':`<circle class="c" cx="${c.x}" cy="${c.y}" r="${all?6:5}"/>`).join('');
+  const lab=all?Object.entries(D.cent).map(([uf,[x,y]])=>`<text x="${x}" y="${y+5}">${uf}</text>`).join(''):'';
+  let m='';if(me!=null){const c=D.cen[me];m=`<circle class="me" cx="${c.x}" cy="${c.y}" r="13"/><text class="big" x="${c.x}" y="${c.y-26}">${esc(c.n)}</text>`}
+  else if(sel&&D.cent[sel]&&!all){const[x,y]=D.cent[sel];m=`<text class="big" x="${x}" y="${y}">${sel}</text>`}
+  return`<svg viewBox="${vb}" role="img" aria-label="Brasil">${ps}${dots}${lab}${m}</svg>`;
+}
+function unionCard(p,full){
+  const U=t().u;const kv=[[U.unions,p.unions.map(esc).join('<br>')],[U.prof,esc(p.name)],[U.punch,p.punch===4?U.p4:U.p2],
+    [U.he,`<b>${esc(heTxt(p.he))}</b>`],[U.hed,`<b>${pc(p.hed)}</b>`],[U.not,`<b>${pc(p.not)}</b>`],[U.bh,esc(bhTxt(p))]];
+  if(p.months)kv.push([U.bm,esc(monT(p.months))]);
+  if(p.bhRule)kv.push([U.bhr,esc(t().bh.rule)]);
+  if(p.ar)kv.push([U.ar,`<b>${esc(t().arD(fn(p.ar[0]),fn(p.ar[1])))}</b>`]);
+  if(p.drv)kv.push([U.drv,esc(t().drvD)]);
+  const orig=[p.ben,p.drv,p.gas,p.ass,p.bhRule,p.heRaw&&isNaN(+p.heRaw)?p.heRaw:''].filter(Boolean).join('\n\n');
+  return`<dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${orig?`<details${full?'':''}><summary>${U.orig}</summary><p>${esc(orig)}</p></details>`:''}`;
+}
+
+/* ---------- AI ---------- */
+async function ask(kind){
+  if(!sample||busy)return;busy=true;
+  const L=LNAME[S.lang],q=S.q,R=q?rates(q):null;
+  const loc=q&&q.ci!=null?`Location: ${D.cen[q.ci].n}, ${D.cen[q.ci].c} - ${D.cen[q.ci].uf}. Union profile: ${D.prof[q.pi].name}; overtime rule: ${R.heTxt}; night premium ${pc(R.not)}.`:'';
+  const fx=q?facts(q).map(([k,v])=>`${k}: ${v}`).join('\n'):'';
+  let prompt,key;
+  if(kind==='story'){key='story';prompt=`You write practice questions for professional payroll staff learning Brazilian overtime rules. Write ONE short realistic workplace scenario (3 to 5 sentences) in ${L}, at the sorting center named below, about one fictional employee. Use exactly these facts and no other numbers. Do not give the answer, a formula or hints.\n${loc}\nFacts:\n${fx}\nEnd with this task: ${t().p[q.type](R)}\nReturn plain text only, no markdown.`}
+  else if(kind==='explain'){key='ai';const {st}=calc(q);prompt=`You are a demanding but patient Brazilian payroll tutor for professional payroll staff. Reply in ${L}, under 170 words, plain text, no markdown headings.\n${loc}\nQuestion: ${t().p[q.type](R)}\nFacts:\n${fx}\nOfficial solution steps (correct, do not change them):\n${st.map(s=>`${s[0]}: ${s[1]} = ${s[2]}`).join('\n')}\nCorrect answer: ${fm(S.done.a)}\nLearner answered: ${S.done.u==null?'(no answer, revealed solution)':fm(S.done.u)}\nIf the learner answered, infer the most likely mistake by comparing numbers (for example the legal 50% instead of the union rate, forgetting the premium in the base, using salary instead of minimum wage for insalubridade, the wrong tier, forgetting 52.5-minute night hours, counting a day with exactly the limit). Then give one memory tip and cite the legal or CCT basis briefly.`}
+  else{key='askA';prompt=`You answer questions about Brazilian overtime and rest rules (CLT, TST súmulas and OJs, Lei 605/49, NR-15, NR-16) for professional payroll staff. Reply in ${L}, under 180 words, plain text. Cite the legal basis. If the answer depends on the collective agreement (CCT) or is disputed, say so plainly. If unsure, say you are unsure.\nQuestion: ${S.ask}`}
+  S[key]=t().thinking;paintAI();
+  try{const r=await sample(prompt,{modelTier:'default',onText:({text})=>{S[key]=text;paintAI()}});S[key]=r.text}
+  catch(e){if(e&&e.code==='not_granted')sample=null;S[key]=t().aiOff}
+  busy=false;render();
+}
+function paintAI(){for(const k of['story','ai','askA']){const el=$('o-'+k);if(el){el.textContent=S[k];el.hidden=!S[k]}}}
+
+/* ---------- views ---------- */
+function vPractice(){
+  const X=t(),q=S.q,D0=S.done,R=rates(q);
+  const opts=['all',...TYPES].map(k=>`<option value="${k}"${S.type===k?' selected':''}>${k==='all'?X.all:`${X.names[k]} · ${X.lvl} ${LV[k]}`}</option>`).join('');
+  const ufs=[...new Set(D.cen.map(c=>c.uf))].sort();
+  const uopts=['all',...ufs].map(u=>`<option value="${u}"${S.uf===u?' selected':''}>${u==='all'?X.allUF:u}</option>`).join('');
+  const fx=facts(q).map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+  let res='';
+  if(D0&&D0.err)res=`<div class="res"><span class="badge nob">${X.nan}</span></div>`;
+  else if(D0){const{st}=calc(q);
+    const b=D0.u==null?'':`<span class="badge ${D0.ok?'okb':'nob'}">${D0.ok?(D0.exact?X.correct:X.close):X.wrongA}</span> `;
+    res=`<div class="res">${b}<span class="muted">${X.ansIs}</span><div class="big">${q.type==='hora'?f4(D0.a):fm(D0.a)}</div>
+    <h2 style="margin-top:14px">${X.steps}</h2><ol class="steps">${st.map(s=>`<li>${esc(s[0])}：<code>${esc(s[1])}</code> = <b>${esc(s[2])}</b></li>`).join('')}</ol>
+    ${sample?`<button id="b-ex">${X.explain}</button>`:''}<div class="ai" id="o-ai" hidden></div></div>`}
+  const c=q.ci!=null?D.cen[q.ci]:null,pr=q.pi!=null?D.prof[q.pi]:null;
+  const where=c?`<section class="card map"><h2>${X.where}</h2>${mapSVG(c.uf,q.ci,false)}
+    <p style="margin:10px 0 0"><b>${esc(c.n)}</b> · ${esc(c.c)} – ${c.uf} · <span class="chip${q.office?'':' hot'}">${q.office?X.u.office:X.u.oper}</span></p>
+    ${c.u&&c.u.length?`<p class="muted" style="margin:4px 0 0">${esc(c.u.join(' / '))}</p>`:''}
+    ${R.law?`<p class="muted">${X.lawMode}</p>`:unionCard(pr)}</section>`:'';
+  const stt=TYPES.map(k=>{const s=store.stats[k];const r=s&&s.n?Math.round(s.ok/s.n*100):0;return`<div class="bar"><div class="t"><span>${X.names[k]}</span><span>${s?`${s.ok}/${s.n}`:'–'}</span></div><div class="tr"><i style="width:${r}%"></i></div></div>`}).join('');
+  const tn=Object.values(store.stats).reduce((a,s)=>a+s.n,0),to=Object.values(store.stats).reduce((a,s)=>a+s.ok,0);
+  return`<div class="row" style="margin-bottom:16px"><label class="muted" for="ty">${X.type}</label><select id="ty">${opts}</select><label class="muted" for="uf">${X.area}</label><select id="uf">${uopts}</select></div>
+  <div class="grid"><section class="card" aria-live="polite">
+   <div class="row"><span class="chip">${X.names[q.type]}</span><span class="chip">${X.lvl} ${LV[q.type]}</span>${q.drill?`<span class="chip">${X.drill}</span>`:''}</div>
+   <p class="q">${esc(X.p[q.type](R))}</p>
+   <div class="ai" id="o-story" hidden></div>
+   <div class="facts" style="margin-top:14px">${fx}</div>
+   <form class="ans" id="fa"><label for="ua">${X.your}</label><input id="ua" inputmode="decimal" autocomplete="off" value="${esc(S.input)}"${D0&&!D0.err?' disabled':''}>
+   ${D0&&!D0.err?`<button type="button" class="pri" id="b-next">${X.next}</button>`:`<button class="pri" type="submit">${X.submit}</button><button type="button" id="b-show">${X.show}</button>`}
+   ${sample?`<button type="button" id="b-story">${X.story}</button>`:''}</form>
+   <p class="muted">${X.tol}</p>${res}</section>${where}</div>
+  <div class="stats"><section class="card"><div class="stat"><div><b>${tn}</b><span>${X.answered}</span></div><div><b>${tn?Math.round(to/tn*100)+'%':'–'}</b><span>${X.acc}</span></div><div><b>${store.streak}</b><span>${X.streak}</span></div></div>${sample?'':`<p class="muted">${X.aiOff}</p>`}</section>
+  <section class="card"><h2>${X.byType}</h2><div class="bars">${stt}</div></section></div>`;
+}
+function vMap(){
+  const X=t(),uf=S.mapUF,ps=D.prof.filter(p=>p.uf===uf),cs=D.cen.filter(c=>c.uf===uf);
+  const ufs=[...new Set(D.prof.map(p=>p.uf))].sort();
+  const rows=ufs.map(u=>{const o=D.prof.filter(p=>p.uf===u&&!p.office),f=D.prof.find(p=>p.uf===u&&p.office);const op=o[0];
+    return`<tr class="${u===uf?'sel':''}"><td><button data-uf="${u}" style="min-height:36px;padding:0 10px">${u}</button></td><td>${o.map(p=>esc(heTxt(p.he))).filter((v,i,a)=>a.indexOf(v)===i).join('<br>')}</td><td>${[...new Set(o.map(p=>pc(p.not)))].join(' / ')}</td><td>${f?esc(bhTxt(f)):''}</td><td>${f&&f.months?esc(monT(f.months)):''}</td><td>${f&&f.ar?esc(t().arD(fn(f.ar[0]),fn(f.ar[1]))):''}</td></tr>`}).join('');
+  return`<p class="muted" style="margin-top:0">${X.mapHint}</p><div class="mapgrid"><section class="card map">${mapSVG(uf,null,true)}</section>
+  <section><h2>${uf}</h2><div class="profs">${ps.map(p=>`<article class="card"><span class="chip${p.office?'':' hot'}">${p.office?X.u.office:X.u.oper}</span>${unionCard(p,true)}</article>`).join('')}</div>
+  <h3>${X.centers}</h3>${cs.length?`<p>${cs.map(c=>`<span class="chip">${esc(c.n)} · ${esc(c.c)}</span>`).join(' ')}</p>`:`<p class="muted">${X.noCenter}</p>`}</section></div>
+  <h2 style="margin-top:24px">${X.tbl}</h2><div class="scroll"><table class="stack"><thead><tr><th>UF</th><th>${X.u.he} (${X.u.oper})</th><th>${X.u.not}</th><th>${X.u.bh} (${X.u.office})</th><th>${X.u.bm}</th><th>${X.u.ar}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function vRules(){
+  const X=t();
+  return`<div class="rules">${X.rules.map(r=>`<article class="card"><h2>${r[0]}</h2><div class="f">${r[1]}</div><p>${r[2]}</p><p class="muted">${r[3]}</p><p class="muted">${r[4]}</p></article>`).join('')}</div>
+  ${sample?`<section class="card" style="margin-top:16px"><h2>${X.ask}</h2><form class="row" id="fq"><input id="aq" style="flex:1 1 260px" placeholder="${esc(X.askPh)}" value="${esc(S.ask)}"><button class="pri">${X.askBtn}</button></form><div class="ai" id="o-askA" hidden></div></section>`:''}
+  <p class="muted" style="margin-top:16px">${X.disc}</p>`;
+}
+function vWrong(){
+  const X=t();
+  if(!store.wrong.length)return`<p class="muted">${X.none}</p>`;
+  return`<div class="list">${store.wrong.map((w,i)=>`<div class="item"><div><b>${X.names[w.q.type]||w.q.type}</b> <span class="muted">${w.q.ci!=null&&D.cen[w.q.ci]?esc(D.cen[w.q.ci].n)+' · ':''}${new Date(w.at).toLocaleString(LOC[S.lang])}</span><div class="muted">${X.you}: ${w.u==null?'–':esc(fm(w.u))} · ${X.ansIs}: ${esc(fm(w.a))}</div></div><button data-redo="${i}">${X.redo}</button></div>`).join('')}</div>
+  <p><button id="b-clr">${X.clear}</button></p>`;
+}
+function vSet(){
+  const X=t(),c=store.cfg;
+  return`<section class="card"><div class="set">
+  <label>${X.cfgSrc}<select id="c-src"><option value="cct"${c.src==='cct'?' selected':''}>${X.srcCct}</option><option value="law"${c.src==='law'?' selected':''}>${X.srcLaw}</option></select></label>
+  <label>${X.cfgSm}<input id="c-sm" type="number" min="0" step="1" value="${c.sm}"></label>
+  <label>${X.cfgHe}<input id="c-he" type="number" min="50" step="1" value="${c.he}"></label>
+  <label>${X.cfgHe2}<input id="c-he2" type="number" min="100" step="1" value="${c.he2}"></label>
+  <label>${X.cfgNot}<input id="c-not" type="number" min="20" step="1" value="${c.not}"></label>
+  <label class="chk"><input id="c-int" type="checkbox"${c.interSal?' checked':''}>${X.cfgInter}</label></div>
+  <p class="muted">${X.cfgNote}</p><p><button id="b-rst">${resetArm?X.resetSure:X.reset}</button></p></section>
+  <p class="muted">${X.disc}</p>`;
+}
+function render(){
+  const X=t();document.documentElement.lang=S.lang==='zh'?'zh-CN':S.lang;document.title=X.ttl;
+  $('ttl').textContent=X.ttl;$('sub').textContent=X.sub;
+  for(const l of['zh','en','pt'])$('l-'+l).setAttribute('aria-pressed',S.lang===l);
+  $('tabs').innerHTML=Object.entries(X.tabs).map(([k,v])=>`<button id="t-${k}" data-tab="${k}" aria-current="${S.tab===k}">${v}${k==='wrong'&&store.wrong.length?` (${store.wrong.length})`:''}</button>`).join('');
+  $('view').innerHTML=S.tab==='practice'?vPractice():S.tab==='map'?vMap():S.tab==='rules'?vRules():S.tab==='wrong'?vWrong():vSet();
+  paintAI();
+}
+
+document.addEventListener('click',e=>{
+  const pth=e.target.closest('path[data-uf]');if(pth&&S.tab==='map'){S.mapUF=pth.dataset.uf;return render()}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.l){S.lang=store.lang=b.dataset.l;save();return render()}
+  if(b.dataset.tab){S.tab=b.dataset.tab;resetArm=false;return render()}
+  if(b.dataset.uf){S.mapUF=b.dataset.uf;return render()}
+  if(b.dataset.redo!=null){const w=store.wrong[+b.dataset.redo];S.q=Object.assign({},w.q,{drill:true});S.input='';S.done=null;S.story='';S.ai='';S.tab='practice';return render()}
+  switch(b.id){
+    case'b-next':newQ();render();$('ua')?.focus();break;
+    case'b-show':submit(true);break;
+    case'b-story':ask('story');break;
+    case'b-ex':ask('explain');break;
+    case'b-clr':store.wrong=[];save();render();break;
+    case'b-rst':if(resetArm){store.stats={};store.wrong=[];store.streak=0;save();resetArm=false}else resetArm=true;render();break;
+  }
+});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fa')submit(false);if(e.target.id==='fq'&&S.ask.trim())ask('askq')});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='ua')S.input=e.target.value;
+  if(id==='aq')S.ask=e.target.value;
+  const m={'c-he':'he','c-he2':'he2','c-not':'not','c-sm':'sm'}[id];
+  if(m){const v=Number(e.target.value);if(Number.isFinite(v)&&v>=0){store.cfg[m]=v;save()}}
+});
+document.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='ty'){S.type=e.target.value;newQ();render()}
+  if(id==='uf'){S.uf=e.target.value;newQ();render()}
+  if(id==='c-int'){store.cfg.interSal=e.target.checked;save()}
+  if(id==='c-src'){store.cfg.src=e.target.value;save();newQ()}
+});
+
+const start=d=>{if(d&&d.S)Object.assign(S,d.S,{story:'',ai:'',askA:''});if(!S.q||!TYPES.includes(S.q.type))newQ();render()};
+window.claude?.hot?.snapshot?.(()=>({S:{lang:S.lang,tab:S.tab,type:S.type,uf:S.uf,q:S.q,input:S.input,done:S.done,ask:S.ask,mapUF:S.mapUF}}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.claude?.use?.('sample').then(s=>{if(s){sample=s;render()}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
