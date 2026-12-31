@@ -5,7 +5,13 @@ hourly rate, HE 50% / 100%, interjornada, intrajornada (meal break), DSR reflex,
 
 Open `index.html` in a browser. Defaults are legal minimums (editable in Settings). For study only.
 
-## v5 监控大屏（内部，私有仓库）
+## v7 监控大屏（内部，私有仓库）
+
+- `dashboard.html`：v7。首页「决策」：本月简报、需要决定的事（变化 / 原因 / 建议 / 每月 R$）、加班费预测、降本空间、补招测算、决策参数；其余页面同 v6（可拖动缩放的模块、自定义组件、接口配置与定时更新）。shadcn/ui 风格，浅色 / 深色可切换。每个模块可导出，表格可排序和筛选，图例可点击筛选。
+- `manual.html`：v7 用户手册（截图为演示数据）。
+- `_build/`：`page7.html` 模板，`python asm.py out.html page7.html` 组装；`node t9.js out.html` 单元测试；`python e2e.py <网点编号>` 端到端测试（Edge + Playwright，需要 out7.html 在同目录）；`man7.py` + `manual7.html` 生成手册。
+
+## v5 监控大屏（旧说明）
 
 - `dashboard.html`：巴西加班监控大屏（大屏总览 / 异常复盘 / 工会地图 / 练习 / 数据接口），单文件，双击用浏览器打开。内置网点、区域、工会规则和 2026 年 1–11 月区域加班费；员工、工资、业务量在「数据接口」导入，只存在本机浏览器。
 - `manual.html`：用户手册（含截图，截图为演示数据）。
